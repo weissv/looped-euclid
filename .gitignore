@@ -5,5 +5,5 @@ __pycache__/
 runs/
 *.pt
 .DS_Store
-!results/pilot/*/model.pt
+!results/**/model.pt
 .venv/

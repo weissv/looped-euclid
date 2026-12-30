@@ -87,6 +87,7 @@ Limits known in advance:
 | Stage | Runs | Purpose |
 |---|---|---|
 | feasibility | 3 | does answer-only training work at all; one network of each other kind |
+| recipe1 | 3 seeds | recipe change 1, see the log |
 | controls | 9 | shown the steps, and the answer *is* the last step: the detector must name them |
 | separate | 6 | shown the steps, but with a separate answer: does the answer wait for them? |
 | main | 10 seeds | the question |
@@ -113,7 +114,7 @@ algorithm; no gain from extra loops counts against one.
 
 ## Log
 
-Everything below happened on 30 December 2026, before any full-size run.
+### 30 December 2026, before any full-size run
 
 - **Intervention test replaced.** The first version located a number in the state with a linear
   probe and overwrote it. It passed on all programs but failed on a real network that has to run
@@ -128,3 +129,13 @@ Everything below happened on 30 December 2026, before any full-size run.
   steps on numbers below 128. So remainder Euclid with one step per loop is the least likely of
   the three.
 - **Test-time loops** are chosen on validation, because a network may spoil a finished answer.
+
+### 31 December 2026, after the feasibility stage
+
+- **Feasibility failed for answers only**: 83.7% against 92.6% for the {2, 3} list on ordinary pairs,
+  56.7% against 48.0% averaged over GCDs. Both controls work. See `results/FEASIBILITY.md`.
+- **Recipe change 1 of 5: numbers up to 1023 instead of 255.** Reason: the network reached 100% on the
+  51,599 training pairs and 84% on new ones, so it memorised. Nothing else changes.
+- **Fixed before the run:** three seeds, and the recipe passes if at least two of them beat the {2, 3}
+  list on both scores (92.4% and 46.2% on all test pairs of this range). All three are reported. If it
+  passes, the main series uses this range.

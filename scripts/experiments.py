@@ -26,6 +26,8 @@ def stages():
         "feasibility": {"answer_b2_s0": {}, "subtractive_plus_answer_b2_s0":
                         dict(supervision="subtractive", answer_from_trace=0),
                         "stein_b2_s0": dict(supervision="stein")},
+        # Recipe change 1: too many pairs to memorise. Nothing else differs from answer_b2.
+        "recipe1": {f"answer_b2_to1023_s{i}": dict(limit=1024, seed=i) for i in range(3)},
         # 2. Positive controls: the detector must name the algorithm that was shown.
         "controls": {f"{k}_b2_s{i}": dict(supervision=k, seed=i)
                      for k in ("remainder", "subtractive", "stein") for i in range(3)},

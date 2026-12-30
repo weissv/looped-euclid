@@ -1,10 +1,11 @@
 #!/bin/bash
 # Everything on a Mac with one command: environment, checks, commit and push, training.
-#   bash scripts/mac.sh [stage]        stage: feasibility (default), controls, main, ...
+#   bash scripts/mac.sh [stage] [commit message]        stage: feasibility (default), recipe1, controls, main, ...
 # Safe to run again: finished runs are skipped, interrupted ones continue.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 STAGE="${1:-feasibility}"
+MESSAGE="${2:-Before stage $STAGE}"
 
 echo "== 1. Python environment"
 if [ ! -x .venv/bin/python ]; then
@@ -28,7 +29,7 @@ echo "== 3. Commit and push, before any full-size run"
 if [ -n "$(git status --porcelain)" ]; then
   if git config user.name >/dev/null && git config user.email >/dev/null; then
     git add -A
-    git commit -q -m "Instruments, protocol and pilot"
+    git commit -q -m "$MESSAGE"
     git log -1 --format='committed %h as %an <%ae>'
   else
     echo "Git does not know who you are, so nothing was committed. Set it and run again:"

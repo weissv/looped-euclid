@@ -37,9 +37,11 @@ The main series has not been run, so the question is **open**. What exists so fa
 
 - The detector names the algorithm in 180 of 180 checks on known programs, traps included, and in
   a real network that has to run Stein's algorithm.
-- Small CPU runs (one seed each): trained on answers only, a network reaches 73% and fails on GCDs
-  it never saw. The same network, also shown the subtraction steps, reaches 99.5%, and answers before
-  the subtraction ends. Details and caveats: [results/PILOT.md](results/PILOT.md).
+- First full-size runs, one seed each: trained on answers only, a network memorises its examples and
+  reaches 84% on new pairs, below a simple {2, 3} divisor list (93%). The same kind of network that is
+  also shown the subtraction steps reaches 100%, and answers before the subtraction ends. See
+  [results/FEASIBILITY.md](results/FEASIBILITY.md) and the earlier [results/PILOT.md](results/PILOT.md).
+- Next: the same training on numbers up to 1023, where memorising is not an option.
 
 ## Run it
 

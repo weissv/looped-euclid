@@ -1,0 +1,4 @@
+run,shown,verdict,accuracy,balanced,list_2_3,balanced_list_2_3,unseen_gcd,rho_remainder,rho_subtractive,rho_stein,swap_remainder,swap_subtractive,swap_stein,swap_centered,swap_shift,swap_input,bigger_1x,bigger_4x
+answer_b2_s0,answer,not learned,0.8372,0.567,0.926,0.48,0.084,0.11,-0.04,-0.08,0.21,0.23,0.23,0.24,0.24,0.24,0.383,0.386
+stein_b2_s0,stein,stein,1.0,1.0,0.926,0.48,1.0,0.09,-0.03,1.0,0.31,0.37,0.73,0.29,0.33,0.35,0.679,0.688
+subtractive_plus_answer_b2_s0,subtractive,"subtractive steps, early answer",1.0,1.0,0.926,0.48,0.973,0.14,-0.13,-0.03,0.56,0.98,0.3,0.44,0.52,0.37,0.706,0.765

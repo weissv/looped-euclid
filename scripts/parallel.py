@@ -20,17 +20,22 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
-from experiments import BASE, stages  # noqa: E402
+from experiments import stages  # noqa: E402
 
 
 def cores():
-    """Performance cores where the system tells them apart, otherwise all cores."""
+    """All cores except the ones the system calls efficiency cores."""
     if platform.system() == "Darwin":
-        for key in ("hw.perflevel0.physicalcpu", "hw.physicalcpu"):
-            try:
-                return int(subprocess.check_output(["sysctl", "-n", key], stderr=subprocess.DEVNULL))
-            except (subprocess.CalledProcessError, ValueError, OSError):
-                pass
+        ask = lambda key: subprocess.check_output(["sysctl", "-n", key], stderr=subprocess.DEVNULL, text=True).strip()
+        try:
+            n = 0
+            for i in range(int(ask("hw.nperflevels"))):
+                if ask(f"hw.perflevel{i}.name").lower() != "efficiency":
+                    n += int(ask(f"hw.perflevel{i}.physicalcpu"))
+            if n:
+                return n
+        except (subprocess.CalledProcessError, ValueError, OSError):
+            pass
     return os.cpu_count() or 1
 
 
@@ -62,12 +67,12 @@ print("MS", 1000 * (time.time() - marks[skip]) / (len(marks) - skip))
 """
 
 
-def measure(slots, seconds):
+def measure(slots, seconds, base):
     """ms per training step of every slot when all of them work at the same time."""
     procs = []
     with tempfile.TemporaryDirectory() as d:
         for i, (dev, thr) in enumerate(slots):
-            cfg = {**BASE, "steps": 10 ** 7, "eval_every": 10 ** 8, "eval_pairs": 32, "device": dev,
+            cfg = {**base, "steps": 10 ** 7, "eval_every": 10 ** 8, "eval_pairs": 32, "device": dev,
                    "threads": thr, "max_minutes": seconds / 60, "out": f"{d}/{i}", "seed": i}
             procs.append(subprocess.Popen([sys.executable, "-c", SPEED.format(root=str(HERE.parent), cfg=json.dumps(cfg))],
                                           env=env(thr), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
@@ -91,20 +96,22 @@ def makespan(ms, work):
     return max(free) / 3.6e6
 
 
-def choose(work, seconds):
+def choose(work, seconds, base):
     import torch
     gpu = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else None
-    n = cores()
+    n, most = cores(), len(work)  # more slots than runs would stay empty
     plans = []
     if gpu:
-        plans += [[(gpu, 1)] * k for k in (1, 2, 4)]
-    plans += [[("cpu", max(1, n // k))] * k for k in sorted({1, max(1, n // 2), n})]
-    if gpu and n > 2:
-        plans += [[(gpu, 1)] * k + [("cpu", 1)] * (n - k) for k in (1, 2)]
-    print(f"{platform.processor() or platform.machine()}: {n} fast cores, GPU: {gpu or 'none'}")
+        plans += [[(gpu, 1)] * k for k in (1, 2, 3, 4) if k <= most]
+        for k in (1, 2):
+            for m in sorted({min(most - k, n // 4), min(most - k, n - k)}):
+                if m > 0:
+                    plans.append([(gpu, 1)] * k + [("cpu", max(1, min(6, (n - k) // m)))] * m)
+    plans += [[("cpu", max(1, min(6, n // k)))] * k for k in sorted({min(most, n // 4 or 1), min(most, n)})]
+    print(f"{platform.processor() or platform.machine()}: {n} cores, GPU: {gpu or 'none'}")
     best = None
     for slots in plans:
-        ms = measure(slots, seconds)
+        ms = measure(slots, seconds, base)
         if ms is None:
             continue
         h = makespan(ms, work)
@@ -142,9 +149,9 @@ def main():
         print(f"{q.stage}: everything is done")
         return
     print(f"stage {q.stage}: {len(todo)} runs to go. Measuring this machine...", flush=True)
-    hours, slots, ms = choose(work, q.bench_seconds)
+    hours, slots, ms = choose(work, q.bench_seconds, stages()[q.stage][todo[0]])
     print(f"\nchosen: {len(slots)} at a time, about {hours:.1f} h for this stage"
-          " (estimate: excludes evaluation, and the machine may slow down when hot)\n", flush=True)
+          " (lower bound: a hot machine took about twice as long)\n", flush=True)
     if q.bench_only:
         return
     root.mkdir(parents=True, exist_ok=True)
