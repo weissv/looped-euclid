@@ -1,0 +1,19 @@
+program                              acc    rem    sub  stein  margin | digit swap: rem sub stein input|  sieve  unseen | verdict
+remainder                           1.00   1.00  -0.77   0.09    0.91 | 1.00 0.52 0.30 0.35           |   0.99    1.00 | remainder  [ok] 2s
+remainder x2 per loop               1.00   0.92  -0.72   0.07    0.85 | 1.00 0.28 0.18 0.20           |   0.99    1.00 | remainder  [ok] 1s
+remainder, 5% errors                0.96   0.90  -0.70   0.06    0.84 | 1.00 0.52 0.30 0.35           |   0.97    0.96 | remainder  [ok] 1s
+subtractive                         0.93  -0.77   1.00  -0.03    1.03 | 0.54 0.94 0.27 0.36           |   0.90    1.00 | subtractive  [ok] 1s
+subtractive x4 per loop             1.00  -0.74   0.96  -0.03    0.99 | 0.34 1.00 0.26 0.22           |   0.98    1.00 | subtractive  [ok] 1s
+stein                               1.00   0.09  -0.03   1.00    0.91 | 0.36 0.38 1.00 0.39           |   0.99    1.00 | stein  [ok] 1s
+stein x2 per loop                   1.00   0.09  -0.03   0.93    0.83 | 0.30 0.30 1.00 0.28           |   0.99    1.00 | stein  [ok] 1s
+sieve {2,3}                         0.90   0.00   0.00   0.00    0.00 | 0.12 0.12 0.10 0.14           |   1.00    0.00 | sieve  [ok] 0s
+sieve {2,3,5,7}                     1.00   0.00   0.00   0.00    0.00 | 0.06 0.06 0.12 0.06           |   1.00    0.10 | sieve  [ok] 0s
+subtraction, answers early          1.00   0.03   0.03   0.02    0.00 | 0.57 1.00 0.31 0.38           |   0.99    1.00 | subtractive steps, early answer  [ok] 0s
+stein, answers early                1.00   0.04   0.05   0.03    0.01 | 0.36 0.38 1.00 0.39           |   0.99    1.00 | stein steps, early answer  [ok] 1s
+lookup table                        1.00   0.00   0.00   0.00    0.00 | 0.00 0.00 0.00 0.00           |   0.99    1.00 | undetermined  [ok] 0s
+trap: just stores the input         1.00   0.00   0.00   0.00    0.00 | 0.43 0.46 0.34 1.00           |   0.99    1.00 | undetermined  [ok] 0s
+trap: delay by size                 1.00   0.12  -0.12   0.11    0.01 | 0.00 0.00 0.00 0.00           |   0.99    1.00 | undetermined  [ok] 1s
+trap: delay by ratio                1.00   0.07  -0.04   0.09    0.02 | 0.00 0.00 0.00 0.00           |   0.99    1.00 | undetermined  [ok] 1s
+relative: centered Euclid           1.00   0.83  -0.80   0.07    0.76 | 0.72 0.46 0.28 0.32           |   0.99    1.00 | remainder (timing only)  [ok] 1s
+relative: shift and subtract        1.00   0.72  -0.50   0.07    0.65 | 0.78 0.54 0.30 0.35           |   0.99    1.00 | remainder (timing only)  [ok] 1s
+mixture remainder/Stein             1.00   0.59  -0.44   0.36    0.23 | 0.45 0.39 0.47 0.37           |   0.99    1.00 | undetermined  [ok] 1s

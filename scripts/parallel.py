@@ -1,0 +1,194 @@
+"""Use the whole machine: measure it, choose how many runs to train at once, train them.
+
+  python scripts/parallel.py --stage feasibility
+  python scripts/parallel.py --bench-only
+
+One small network cannot fill a GPU, so several are trained side by side: some on the GPU,
+some on CPU cores. Which split is fastest differs between machines and is measured first.
+Stop with Ctrl-C at any time; the same command continues from the last checkpoint.
+"""
+import argparse
+import json
+import os
+import platform
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent), str(HERE)]
+from experiments import BASE, stages  # noqa: E402
+
+
+def cores():
+    """Performance cores where the system tells them apart, otherwise all cores."""
+    if platform.system() == "Darwin":
+        for key in ("hw.perflevel0.physicalcpu", "hw.physicalcpu"):
+            try:
+                return int(subprocess.check_output(["sysctl", "-n", key], stderr=subprocess.DEVNULL))
+            except (subprocess.CalledProcessError, ValueError, OSError):
+                pass
+    return os.cpu_count() or 1
+
+
+def env(threads):
+    e = dict(os.environ, PYTORCH_ENABLE_MPS_FALLBACK="1", PYTHONUNBUFFERED="1")
+    for k in ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        e[k] = str(threads)
+    return e
+
+
+SPEED = """
+import json, sys, time
+sys.path.insert(0, {root!r})
+import numpy as np, torch
+from euclid.train import TrainConfig
+import euclid.train as t
+marks = []
+real = t.lr_at
+def tick(step, c):
+    marks.append(time.time())
+    return real(step, c)
+t.lr_at = tick
+c = TrainConfig(**json.loads({cfg!r}))
+t.train(c, lambda s: None)
+if c.device == "mps": torch.mps.synchronize()
+if c.device == "cuda": torch.cuda.synchronize()
+skip = min(5, len(marks) - 2)
+print("MS", 1000 * (time.time() - marks[skip]) / (len(marks) - skip))
+"""
+
+
+def measure(slots, seconds):
+    """ms per training step of every slot when all of them work at the same time."""
+    procs = []
+    with tempfile.TemporaryDirectory() as d:
+        for i, (dev, thr) in enumerate(slots):
+            cfg = {**BASE, "steps": 10 ** 7, "eval_every": 10 ** 8, "eval_pairs": 32, "device": dev,
+                   "threads": thr, "max_minutes": seconds / 60, "out": f"{d}/{i}", "seed": i}
+            procs.append(subprocess.Popen([sys.executable, "-c", SPEED.format(root=str(HERE.parent), cfg=json.dumps(cfg))],
+                                          env=env(thr), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+        out = [p.communicate() for p in procs]
+    ms = []
+    for (o, err), slot in zip(out, slots):
+        line = [x for x in o.splitlines() if x.startswith("MS ")]
+        if not line:
+            print(f"   {slot} failed: {err.strip().splitlines()[-1] if err.strip() else 'no output'}")
+            return None
+        ms.append(float(line[0].split()[1]))
+    return ms
+
+
+def makespan(ms, work):
+    """Hours to finish `work` (steps per run) if each free slot takes the next run."""
+    free = [0.0] * len(ms)
+    for steps in sorted(work, reverse=True):
+        i = min(range(len(ms)), key=lambda j: free[j] + steps * ms[j])
+        free[i] += steps * ms[i]
+    return max(free) / 3.6e6
+
+
+def choose(work, seconds):
+    import torch
+    gpu = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else None
+    n = cores()
+    plans = []
+    if gpu:
+        plans += [[(gpu, 1)] * k for k in (1, 2, 4)]
+    plans += [[("cpu", max(1, n // k))] * k for k in sorted({1, max(1, n // 2), n})]
+    if gpu and n > 2:
+        plans += [[(gpu, 1)] * k + [("cpu", 1)] * (n - k) for k in (1, 2)]
+    print(f"{platform.processor() or platform.machine()}: {n} fast cores, GPU: {gpu or 'none'}")
+    best = None
+    for slots in plans:
+        ms = measure(slots, seconds)
+        if ms is None:
+            continue
+        h = makespan(ms, work)
+        what = " + ".join(f"{sum(s == q for s in slots)} x {q[0]}" + (f" ({q[1]} threads)" if q[1] > 1 else "")
+                          for q in dict.fromkeys(slots))
+        print(f"   {what:32} {min(ms):7.0f}..{max(ms):.0f} ms per step   {1000 * sum(1 / m for m in ms):6.1f} steps/s"
+              f"   this stage: {h:5.1f} h", flush=True)
+        if best is None or h < 0.97 * best[0]:
+            best = (h, slots, ms)
+    if best is None:
+        raise SystemExit("no configuration works on this machine")
+    return best
+
+
+def last(path):
+    try:
+        return json.loads(path.read_text().splitlines()[-1])
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--stage", default="feasibility", choices=list(stages()))
+    p.add_argument("--root", default="runs")
+    p.add_argument("--bench-only", action="store_true")
+    p.add_argument("--bench-seconds", type=float, default=12)
+    p.add_argument("--set", nargs="*", default=[], help="overrides, e.g. steps=2000")
+    q = p.parse_args()
+    root = Path(q.root) / q.stage
+    todo = [n for n in stages()[q.stage] if not (root / n / "report.json").exists()]
+    over = dict(kv.split("=") for kv in q.set)
+    work = [int(over.get("steps", stages()[q.stage][n]["steps"])) for n in todo]
+    if not todo:
+        print(f"{q.stage}: everything is done")
+        return
+    print(f"stage {q.stage}: {len(todo)} runs to go. Measuring this machine...", flush=True)
+    hours, slots, ms = choose(work, q.bench_seconds)
+    print(f"\nchosen: {len(slots)} at a time, about {hours:.1f} h for this stage"
+          " (estimate: excludes evaluation, and the machine may slow down when hot)\n", flush=True)
+    if q.bench_only:
+        return
+    root.mkdir(parents=True, exist_ok=True)
+    # The fastest slots take work first; the queue goes in the planned order.
+    free = [s for _, s in sorted(zip(ms, slots), key=lambda z: z[0])]
+    running, queue, failed, seen, beat = {}, list(todo), [], {}, 0.0
+
+    def stop(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        while queue or running:
+            while queue and free:
+                name, (dev, thr) = queue.pop(0), free.pop(0)
+                f = open(root / f"{name}.txt", "a")
+                cmd = [sys.executable, str(HERE / "experiments.py"), "--stage", q.stage, "--run", name,
+                       "--root", str(root), "--set", f"device={dev}", f"threads={thr}", *q.set]
+                running[subprocess.Popen(cmd, env=env(thr), stdout=f, stderr=subprocess.STDOUT)] = (name, (dev, thr))
+                print(f"started {name} on {dev}", flush=True)
+            time.sleep(2)
+            for pr in [x for x in running if x.poll() is not None]:
+                name, slot = running.pop(pr)
+                free.append(slot)
+                ok = (root / name / "report.json").exists()
+                failed += [] if ok else [name]
+                print(f"{'FINISHED' if ok else 'FAILED, see ' + str(root / (name + '.txt'))} {name}", flush=True)
+            for name, _ in running.values():
+                z = last(root / name / "log.jsonl")
+                if z and seen.get(name) != z["step"] and (time.time() - beat > 60 or name not in seen):
+                    print(f"  {time.strftime('%H:%M')} {name:34} step {z['step']:6d}  val {z['val']:.3f}  "
+                          f"balanced {z['balanced']:.3f}  unseen gcd {z['unseen_strict']:.3f}", flush=True)
+                    seen[name] = z["step"]
+                    beat = time.time() if name == list(running.values())[-1][0] else beat
+    except KeyboardInterrupt:
+        print("\nstopping; run the same command to continue", flush=True)
+        for pr in running:
+            pr.terminate()
+        for pr in running:
+            pr.wait()
+        raise SystemExit(130)
+    subprocess.run([sys.executable, str(HERE / "collect.py"), "--root", str(root), "--out", str(root) + "_summary"])
+    if failed:
+        raise SystemExit("failed: " + ", ".join(failed))
+
+
+if __name__ == "__main__":
+    main()

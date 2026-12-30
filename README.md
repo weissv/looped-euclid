@@ -1,0 +1,76 @@
+# Will a Looped Transformer Rediscover Euclid?
+
+*Algorithm selection for GCD from answers alone*
+
+[Русская версия](README.ru.md)
+
+A network can be right for the wrong reason. For the greatest common divisor this is easy to
+see: checking divisibility by 2, 3, 5 and 7 is right for about 97% of random pairs, and it is
+not an algorithm. Ordinary transformers trained on answers learn just such a list of divisors
+([Charton, 2024](https://arxiv.org/abs/2308.15594)).
+
+Euclid's algorithm repeats one step as many times as the numbers require. An ordinary
+transformer has a fixed number of layers. A **looped** one applies the same block again and
+again, so the algorithm fits. We never show it the steps, only pairs and answers.
+
+**Which procedure does it end up with: Euclid, subtraction, Stein's binary method, a list of
+divisors, or something else?**
+
+## Why GCD
+
+The number of steps is hidden in the values, not in the length of the input, and each
+algorithm finds different pairs hard:
+
+| Pair | Euclid with remainder | Subtraction | Stein |
+|---|---|---|---|
+| 267, 165 | 9 | 10 | 7 |
+| 267, 264 | **2** | **89** | 10 |
+
+So the pattern of *when* a network gets each pair right tells which algorithm it runs.
+
+Subtraction counts as rediscovering Euclid too: in the *Elements* (VII, 2) the smaller number is
+subtracted again and again. Division with remainder is the later shortcut.
+
+## Status
+
+The main series has not been run, so the question is **open**. What exists so far:
+
+- The detector names the algorithm in 180 of 180 checks on known programs, traps included, and in
+  a real network that has to run Stein's algorithm.
+- Small CPU runs (one seed each): trained on answers only, a network reaches 73% and fails on GCDs
+  it never saw. The same network, also shown the subtraction steps, reaches 99.5%, and answers before
+  the subtraction ends. Details and caveats: [results/PILOT.md](results/PILOT.md).
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests                              # everything, a few minutes at most
+python scripts/calibrate.py                            # detector on programs with a known algorithm
+python scripts/experiments.py --bench                  # hours needed on this machine
+python scripts/experiments.py --stage feasibility      # first real runs
+python scripts/collect.py --root runs                  # table and figure
+```
+
+On a Mac, everything at once, using the GPU and the CPU cores together:
+
+```bash
+bash scripts/mac.sh                # environment, tests, commit and push, first real runs
+```
+
+`scripts/parallel.py` measures the machine and trains several networks side by side. On a GPU in the browser: [notebooks/colab.ipynb](https://colab.research.google.com/github/weissv/looped-euclid/blob/main/notebooks/colab.ipynb).
+
+## What is where
+
+| | |
+|---|---|
+| `PROTOCOL.md` | hypotheses, predictions and stopping rules, fixed before the main runs |
+| `euclid/algorithms.py` | reference algorithms and step counts |
+| `euclid/simulators.py` | known programs disguised as networks, including traps |
+| `euclid/detector.py` | three tests that name the algorithm |
+| `euclid/model.py`, `train.py` | the looped transformer and a resumable trainer |
+| `scripts/parallel.py`, `mac.sh` | train on the whole machine, resumable |
+| `scripts/one_step.py` | how deep a block must be to hold one step of each algorithm |
+| `docs/related_work.md` | what has been done before, and what we may not claim |
+
+MIT License.

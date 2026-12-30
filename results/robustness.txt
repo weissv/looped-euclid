@@ -1,0 +1,27 @@
+remainder                          expected remainder    got {'remainder': 10}
+remainder x2 per loop              expected remainder    got {'remainder': 10}
+remainder, 5% errors               expected remainder    got {'remainder': 10}
+subtractive                        expected subtractive  got {'subtractive': 10}
+subtractive x4 per loop            expected subtractive  got {'subtractive': 10}
+stein                              expected stein        got {'stein': 10}
+stein x2 per loop                  expected stein        got {'stein': 10}
+sieve {2,3}                        expected sieve        got {'sieve': 10}
+sieve {2,3,5,7}                    expected sieve        got {'sieve': 10}
+subtraction, answers early         expected subtractive steps, early answer got {'subtractive steps, early answer': 10}
+stein, answers early               expected stein steps, early answer got {'stein steps, early answer': 10}
+lookup table                       expected unconfirmed  got {'unconfirmed': 10}
+trap: just stores the input        expected unconfirmed  got {'unconfirmed': 10}
+trap: delay by size                expected unconfirmed  got {'unconfirmed': 10}
+trap: delay by ratio               expected unconfirmed  got {'unconfirmed': 10}
+relative: centered Euclid          expected unconfirmed  got {'unconfirmed': 10}
+relative: shift and subtract       expected unconfirmed  got {'unconfirmed': 10}
+mixture remainder/Stein            expected unconfirmed  got {'unconfirmed': 10}
+noise 0.2  wrong answers 0.0: right 9/9, misnamed 0/9
+noise 0.2  wrong answers 0.05: right 9/9, misnamed 0/9
+noise 0.2  wrong answers 0.15: right 2/9, misnamed 0/9
+noise 0.5  wrong answers 0.0: right 9/9, misnamed 0/9
+noise 0.5  wrong answers 0.05: right 9/9, misnamed 0/9
+noise 0.5  wrong answers 0.15: right 2/9, misnamed 0/9
+noise 1.0  wrong answers 0.0: right 0/9, misnamed 0/9
+noise 1.0  wrong answers 0.05: right 0/9, misnamed 0/9
+noise 1.0  wrong answers 0.15: right 0/9, misnamed 0/9

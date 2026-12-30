@@ -1,0 +1,7 @@
+{"alg": "remainder", "layers": 1, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 0.7094682230869002, "x_exact": 1.0, "y_exact": 0.7094682230869002, "seconds": 106}
+{"alg": "subtractive", "layers": 1, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 0.9740596627756161, "x_exact": 0.9844357976653697, "y_exact": 0.98378728923476, "seconds": 106}
+{"alg": "stein", "layers": 1, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 0.8702983138780804, "x_exact": 0.9267185473411155, "y_exact": 0.9221789883268483, "seconds": 107}
+{"alg": "remainder", "layers": 2, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 0.8326848249027238, "x_exact": 1.0, "y_exact": 0.8326848249027238, "seconds": 198}
+{"alg": "subtractive", "layers": 2, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 1.0, "x_exact": 1.0, "y_exact": 1.0, "seconds": 201}
+{"alg": "stein", "layers": 2, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 0.9961089494163424, "x_exact": 0.996757457846952, "y_exact": 0.9974059662775616, "seconds": 199}
+{"alg": "remainder", "layers": 4, "base": 2, "limit": 128, "steps": 4000, "d": 64, "exact": 0.8612191958495461, "x_exact": 1.0, "y_exact": 0.8612191958495461, "seconds": 392}

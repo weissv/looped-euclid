@@ -1,0 +1,105 @@
+{
+ "programs": {
+  "remainder": {
+   "remainder": 10
+  },
+  "remainder x2 per loop": {
+   "remainder": 10
+  },
+  "remainder, 5% errors": {
+   "remainder": 10
+  },
+  "subtractive": {
+   "subtractive": 10
+  },
+  "subtractive x4 per loop": {
+   "subtractive": 10
+  },
+  "stein": {
+   "stein": 10
+  },
+  "stein x2 per loop": {
+   "stein": 10
+  },
+  "sieve {2,3}": {
+   "sieve": 10
+  },
+  "sieve {2,3,5,7}": {
+   "sieve": 10
+  },
+  "subtraction, answers early": {
+   "subtractive steps, early answer": 10
+  },
+  "stein, answers early": {
+   "stein steps, early answer": 10
+  },
+  "lookup table": {
+   "unconfirmed": 10
+  },
+  "trap: just stores the input": {
+   "unconfirmed": 10
+  },
+  "trap: delay by size": {
+   "unconfirmed": 10
+  },
+  "trap: delay by ratio": {
+   "unconfirmed": 10
+  },
+  "relative: centered Euclid": {
+   "unconfirmed": 10
+  },
+  "relative: shift and subtract": {
+   "unconfirmed": 10
+  },
+  "mixture remainder/Stein": {
+   "unconfirmed": 10
+  }
+ },
+ "noise_grid": {
+  "noise 0.2, wrong answers 0.0": {
+   "right": 9,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 0.2, wrong answers 0.05": {
+   "right": 9,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 0.2, wrong answers 0.15": {
+   "right": 2,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 0.5, wrong answers 0.0": {
+   "right": 9,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 0.5, wrong answers 0.05": {
+   "right": 9,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 0.5, wrong answers 0.15": {
+   "right": 2,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 1.0, wrong answers 0.0": {
+   "right": 0,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 1.0, wrong answers 0.05": {
+   "right": 0,
+   "misnamed": 0,
+   "of": 9
+  },
+  "noise 1.0, wrong answers 0.15": {
+   "right": 0,
+   "misnamed": 0,
+   "of": 9
+  }
+ }
+}
