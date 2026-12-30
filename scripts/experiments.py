@@ -17,15 +17,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from euclid.model import pick_device  # noqa: E402
 from euclid.train import TrainConfig, train  # noqa: E402
 
-BASE = dict(limit=256, base=2, d=64, layers=2, batch=1024, steps=50_000, min_loops=4, max_loops=16)
+BASE = dict(limit=1024, base=2, d=64, layers=2, batch=1024, steps=50_000, min_loops=4, max_loops=16)
 
 
 def stages():
     s = {
         # 1. Does answer-only training work at all? Read this before paying for anything.
-        "feasibility": {"answer_b2_s0": {}, "subtractive_plus_answer_b2_s0":
-                        dict(supervision="subtractive", answer_from_trace=0),
-                        "stein_b2_s0": dict(supervision="stein")},
+        "feasibility": {"answer_b2_s0": dict(limit=256), "subtractive_plus_answer_b2_s0":
+                        dict(supervision="subtractive", answer_from_trace=0, limit=256),
+                        "stein_b2_s0": dict(supervision="stein", limit=256)},
         # Recipe change 1: too many pairs to memorise. Nothing else differs from answer_b2.
         "recipe1": {f"answer_b2_to1023_s{i}": dict(limit=1024, seed=i) for i in range(3)},
         # 2. Positive controls: the detector must name the algorithm that was shown.
@@ -34,8 +34,8 @@ def stages():
         # Shown the steps, but with a separate answer: does the answer use the steps?
         "separate": {f"{k}_plus_answer_b2_s{i}": dict(supervision=k, answer_from_trace=0, seed=i)
                    for k in ("subtractive", "stein") for i in range(3)},
-        # 3. The question itself.
-        "main": {f"answer_b2_s{i}": dict(seed=i) for i in range(10)},
+        # 3. The question itself. Seeds 0 to 2 with the same settings are the stage recipe1.
+        "main": {f"answer_b2_s{i}": dict(seed=i) for i in range(3, 10)},
         # 4. Same total depth without weight sharing.
         "untied": {f"untied_b2_s{i}": dict(seed=i, tied=0, min_loops=16) for i in range(5)},
         # 5. Does the number base choose the algorithm?

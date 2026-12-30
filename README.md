@@ -41,7 +41,10 @@ The main series has not been run, so the question is **open**. What exists so fa
   reaches 84% on new pairs, below a simple {2, 3} divisor list (93%). The same kind of network that is
   also shown the subtraction steps reaches 100%, and answers before the subtraction ends. See
   [results/FEASIBILITY.md](results/FEASIBILITY.md) and the earlier [results/PILOT.md](results/PILOT.md).
-- Next: the same training on numbers up to 1023, where memorising is not an option.
+- **On numbers up to 1023, answers alone are enough.** Three networks of three reach 98 to 99%, and 94 to 97%
+  on GCDs they never saw, which no divisor list can do. They agree on which pairs are hard, but the procedure
+  matches none of the algorithms we know. See [results/RECIPE1.md](results/RECIPE1.md).
+- Next: the same network without the loop. Until then we cannot say that the loop is the reason.
 
 ## Run it
 

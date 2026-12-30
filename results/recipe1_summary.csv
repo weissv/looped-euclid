@@ -1,0 +1,4 @@
+run,shown,verdict,accuracy,balanced,list_2_3,balanced_list_2_3,unseen_gcd,rho_remainder,rho_subtractive,rho_stein,swap_remainder,swap_subtractive,swap_stein,swap_centered,swap_shift,swap_input,bigger_1x,bigger_4x
+answer_b2_to1023_s0,answer,undetermined,0.9835,0.992,0.927,0.462,0.96,-0.02,0.05,-0.21,0.33,0.44,0.35,0.36,0.31,0.55,0.754,0.724
+answer_b2_to1023_s1,answer,undetermined,0.9922,0.996,0.927,0.462,0.966,-0.03,0.06,-0.19,0.35,0.45,0.37,0.35,0.32,0.44,0.708,0.554
+answer_b2_to1023_s2,answer,undetermined,0.989,0.997,0.927,0.462,0.944,-0.01,0.05,-0.21,0.31,0.38,0.36,0.34,0.29,0.44,0.726,0.558

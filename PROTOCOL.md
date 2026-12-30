@@ -90,7 +90,7 @@ Limits known in advance:
 | recipe1 | 3 seeds | recipe change 1, see the log |
 | controls | 9 | shown the steps, and the answer *is* the last step: the detector must name them |
 | separate | 6 | shown the steps, but with a separate answer: does the answer wait for them? |
-| main | 10 seeds | the question |
+| main | seeds 3 to 9 | the question; seeds 0 to 2 are the stage recipe1 |
 | untied | 5 seeds | same depth, no weight sharing |
 | base | 2 x 5 | bases 3 and 10 |
 | budget | 3 x 3 | at most 4, 8 or 32 loops |
@@ -139,3 +139,18 @@ algorithm; no gain from extra loops counts against one.
 - **Fixed before the run:** three seeds, and the recipe passes if at least two of them beat the {2, 3}
   list on both scores (92.4% and 46.2% on all test pairs of this range). All three are reported. If it
   passes, the main series uses this range.
+
+### 31 December 2026, after recipe change 1
+
+- **Recipe 1 passes**: three of three seeds beat the {2, 3} list on both scores. See `results/RECIPE1.md`.
+  From now on every stage uses numbers up to 1023; feasibility keeps 255, as it was run.
+- **Observation, not a claim:** all three seeds learn the same procedure, which the detector does not
+  recognise. Added before the main series: solve-time agreement between seeds and shared errors are
+  reported for every stage, because they show whether different seeds converge.
+- **Seeds 0 to 2 chose the recipe**, so they are reported apart from the fresh seeds 3 to 9 of the main series.
+- **"untied" moves ahead of "main".** Without it nothing can be said about the loop: the new range may be
+  enough for an ordinary network too. Prediction, written before the run: at the same depth the network
+  without sharing is clearly worse on unseen GCDs. If it does as well, the loop is not the reason and the
+  title of the work has to change.
+- **Search for the unknown procedure is exploratory.** A candidate found on seeds 0 to 2 has to be tested on
+  seeds 3 to 9.
