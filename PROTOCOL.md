@@ -325,3 +325,10 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
 - **What it cannot separate:** sharing and size. A network without sharing but with about 0.10 million parameters would be needed for that.
 - **Prediction:** at least 4 of 5 pass. Confidence is moderate: a random number of loops also trains early answers, which may make learning
   easier, and "strict" showed that small changes can stop these networks from learning.
+
+### 31 December 2026, after the stage "loop16"
+
+- **Read by the rules written before**, see `results/LOOP16.md`. 5 of 5 pass: 99.0 to 99.2% on test pairs, 96.6 to 97.8% on unseen GCDs.
+  **The random number of loops is not needed. The prediction holds.**
+- **What is left** is sharing the weights, together with the smaller size it brings. This stage cannot separate the two.
+- **Not decided yet:** a network without sharing and with about 0.10 million parameters. Its settings and prediction would be written before the run.

@@ -59,7 +59,10 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Seven more seeds of the stricter test:** three learned the task, and all three are right on 76 to 84% of pairs with GCD 11, 13 or 19, primes
   they had no example of. Checking primes one by one cannot do that. The other four did not learn at all, while with the usual split
   all ten networks did. See [results/STRICT_MORE.md](results/STRICT_MORE.md).
-- Next: a control for the loop.
+- **Control for the loop:** with the loss always after loop 16, as in the networks without sharing, all five looped networks still reach 99% on
+  new pairs and 97 to 98% on unseen GCDs. So the random number of loops is not the reason. Sharing the weights also makes the network
+  16 times smaller, and these two are not separated yet. See [results/LOOP16.md](results/LOOP16.md).
+- Next: separating weight sharing from size.
 
 ## Run it
 

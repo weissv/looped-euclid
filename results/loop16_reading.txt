@@ -1,0 +1,24 @@
+no sharing, always 16: 0 of 5 pass
+  untied_b2_s0              test=0.736  unseen=0.135  train=0.851  balanced=0.468
+  untied_b2_s1              test=0.722  unseen=0.108  train=0.826  balanced=0.433
+  untied_b2_s2              test=0.768  unseen=0.159  train=0.886  balanced=0.515
+  untied_b2_s3              test=0.731  unseen=0.115  train=0.863  balanced=0.463
+  untied_b2_s4              test=0.743  unseen=0.127  train=0.854  balanced=0.462
+loop, 4 to 16: 10 of 10 pass
+  answer_b2_to1023_s0       test=0.984  unseen=0.948  train=0.983  balanced=0.992
+  answer_b2_to1023_s1       test=0.992  unseen=0.951  train=0.990  balanced=0.996
+  answer_b2_to1023_s2       test=0.989  unseen=0.936  train=0.985  balanced=0.997
+  answer_b2_s3              test=0.988  unseen=0.958  train=0.984  balanced=0.997
+  answer_b2_s4              test=0.993  unseen=0.941  train=0.991  balanced=0.998
+  answer_b2_s5              test=0.968  unseen=0.886  train=0.966  balanced=0.992
+  answer_b2_s6              test=0.987  unseen=0.955  train=0.986  balanced=0.994
+  answer_b2_s7              test=0.988  unseen=0.953  train=0.984  balanced=0.997
+  answer_b2_s8              test=0.988  unseen=0.952  train=0.988  balanced=0.990
+  answer_b2_s9              test=0.988  unseen=0.953  train=0.985  balanced=0.997
+loop, always 16: 5 of 5 pass
+  loop16_b2_s0              test=0.990  unseen=0.972  train=0.988  balanced=0.995
+  loop16_b2_s1              test=0.990  unseen=0.978  train=0.988  balanced=0.997
+  loop16_b2_s2              test=0.990  unseen=0.972  train=0.987  balanced=0.999
+  loop16_b2_s3              test=0.991  unseen=0.973  train=0.988  balanced=0.997
+  loop16_b2_s4              test=0.992  unseen=0.966  train=0.990  balanced=0.997
+reading: the random number of loops is not needed
