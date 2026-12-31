@@ -38,6 +38,13 @@ def stages():
         "main": {f"answer_b2_s{i}": dict(seed=i) for i in range(3, 10)},
         # 4. Same total depth without weight sharing.
         "untied": {f"untied_b2_s{i}": dict(seed=i, tied=0, min_loops=16) for i in range(5)},
+        # The multiples of 11, 13 and 19 are withheld too. Same seeds as in "main", for a paired comparison.
+        # Controls. Stein: the split is learnable at all. Subtraction with a separate answer: can an answer
+        # that never was 11, 13 or 19 be read from the state of an algorithm? That one is the fairer control.
+        "strict": {**{f"strict_b2_s{i}": dict(seed=i, holdout_multiples=1) for i in (3, 4, 5)},
+                   "strict_stein_b2_s3": dict(supervision="stein", seed=3, holdout_multiples=1),
+                   "strict_subtractive_plus_answer_b2_s3": dict(supervision="subtractive", answer_from_trace=0, seed=3,
+                                                                holdout_multiples=1)},
         # 5. Does the number base choose the algorithm?
         "base": {f"answer_b{b}_s{i}": dict(base=b, seed=i) for b in (3, 10) for i in range(5)},
         # 6. Does the loop budget choose it?
@@ -99,9 +106,9 @@ def main():
         c = TrainConfig(**{**cfg, **over}, out=str(out))
         old = out / "config.json"
         if old.exists():
-            z = json.loads(old.read_text())
+            z = {**asdict(TrainConfig()), **json.loads(old.read_text())}  # settings added later had the default
             diff = {k: (z.get(k), v) for k, v in asdict(c).items()
-                    if k not in ("out", "device", "threads", "max_minutes") and z.get(k) != v}
+                    if k not in ("out", "device", "threads", "max_minutes") and z[k] != v}
             if diff:
                 raise SystemExit(f"{name}: existing run has other settings {diff}. Use another --root.")
         if (out / "report.json").exists():

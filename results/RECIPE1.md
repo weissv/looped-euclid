@@ -46,3 +46,21 @@ the protocol, not a negative result.
 
 `scripts/shared_order.py` repeats the comparison between seeds on other test pairs (0.81 to 0.89) and adds
 Brent-Kung plus-minus and Bernstein-Yang divstep. They do not explain the order either (0.36 at most).
+
+## Correction, 31 December 2026
+
+"Not a divisor list" holds for a list of known GCDs only. Multiples of the withheld GCDs (22, 33, 26, ...) stayed in
+training, so a network that checks every prime separately could reach the same score. The stage "strict" in
+`PROTOCOL.md` tests this. Accuracy by withheld GCD at 16 loops, without pairs where one number divides the other:
+
+| Seed | 11 | 13 | 19 | 21 |
+|---|---|---|---|---|
+| 0 | 92.5% | 94.7% | 96.7% | 97.3% |
+| 1 | 92.7% | 95.3% | 96.9% | 97.1% |
+| 2 | 91.0% | 94.9% | 96.6% | 96.9% |
+
+For 11, 13 and 19 the most common wrong answer is 1.
+
+**Larger numbers.** "On numbers above 1023 all three fall below the list" was partly an artefact: the range 1024..2047 was tested
+with a spare leading zero. With the right width they reach 94%, against 86% for the {2, 3, 5, 7} list. On 2048..4095 the
+statement holds (71 to 75%), but a network known to run Stein's algorithm fails there in the same way.

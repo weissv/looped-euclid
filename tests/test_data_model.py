@@ -19,6 +19,25 @@ def test_splits_disjoint_and_cover():
     assert 0.07 < len(p["test"]) / 63 ** 2 < 0.13
 
 
+def test_default_split_is_the_one_used_so_far():
+    p = D.PairPool(1024, "train")
+    assert len(p) == 826_837 and (p.g % 22 == 0).any()
+
+
+def test_strict_split_withholds_every_multiple():
+    kw = dict(holdout_primes=D.STRICT_PRIMES)
+    p = {s: D.PairPool(256, s, **kw) for s in ("train", "val", "test", "unseen_gcd")}
+    old = {s: D.PairPool(256, s) for s in p}
+    pairs = lambda q: set(zip(q.a.tolist(), q.b.tolist()))
+    assert sum(map(len, p.values())) == 255 ** 2 == len(set().union(*map(pairs, p.values())))
+    for s in ("train", "val", "test"):
+        for h in D.STRICT_PRIMES:
+            assert not ((p[s].a % h == 0) & (p[s].b % h == 0)).any()
+            assert (p[s].a % h == 0).any()  # one of the two numbers still may be a multiple
+        assert pairs(p[s]) < pairs(old[s])  # nothing moves between splits
+    assert pairs(old["unseen_gcd"]) < pairs(p["unseen_gcd"])
+
+
 def test_gcd_law_of_sampler():
     p = D.PairPool(256, "train", gcd_alpha=1.0)
     _, _, g = p.sample(200_000, np.random.default_rng(0))

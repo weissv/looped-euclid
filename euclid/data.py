@@ -5,8 +5,11 @@ Splits are defined on unordered pairs, so (a, b) and (b, a) never straddle one.
   val          ~10% of pairs by a fixed hash: monitoring and any tuning
   test         another ~10%: read only by the final report
   unseen_gcd   every pair whose GCD is in `holdout_gcds`; the network is never
-               shown these answers. A divisor list cannot produce them, an
-               algorithm can.
+               shown these answers. A list of known divisors cannot produce
+               them, an algorithm can. By default the multiples (22, 33, ...)
+               stay in training, so a network that checks every prime on its own
+               can pass too. With `holdout_primes` they are withheld as well:
+               no training pair has both numbers divisible by such a prime.
 """
 from __future__ import annotations
 
@@ -15,6 +18,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 HOLDOUT_GCDS = (11, 13, 19, 21)
+STRICT_PRIMES = (11, 13, 19)
 
 
 def pair_hash(a, b):
@@ -58,6 +62,7 @@ class PairPool:
     gcd_alpha: float = 1.0
     log_operands: bool = False
     holdout_gcds: tuple = HOLDOUT_GCDS
+    holdout_primes: tuple = ()  # withhold every GCD divisible by one of these
     a: np.ndarray = field(init=False)
     b: np.ndarray = field(init=False)
     g: np.ndarray = field(init=False)
@@ -67,6 +72,8 @@ class PairPool:
         a, b = [v.ravel() for v in np.meshgrid(r, r, indexing="ij")]
         g = np.gcd(a, b)
         unseen = np.isin(g, self.holdout_gcds)
+        for p in self.holdout_primes:
+            unseen |= g % p == 0
         code = split_code(a, b)
         keep = {"train": ~unseen & (code == 2), "val": ~unseen & (code == 1),
                 "test": ~unseen & (code == 0), "unseen_gcd": unseen,

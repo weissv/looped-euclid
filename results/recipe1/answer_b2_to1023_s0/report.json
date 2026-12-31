@@ -378,9 +378,10 @@
     1024,
     2048
    ],
-   "loops_16": 0.8275,
-   "loops_32": 0.826,
-   "loops_64": 0.769,
+   "digits": 11,
+   "loops_16": 0.9405,
+   "loops_32": 0.942,
+   "loops_64": 0.9185,
    "sieve_2_3_5_7": 0.856
   },
   {
@@ -388,6 +389,7 @@
     2048,
     4096
    ],
+   "digits": 12,
    "loops_16": 0.7545,
    "loops_32": 0.7615,
    "loops_64": 0.724,
@@ -665,6 +667,35 @@
    "swap": "undetermined",
    "sieve": false,
    "overall": "undetermined"
+  }
+ },
+ "withheld_primes": {
+  "11": {
+   "n": 5126,
+   "accuracy": 0.9362075692547795,
+   "ones": 0.035115099492781895,
+   "n_multiples": 0,
+   "multiples": null,
+   "dropped": null,
+   "copying": 0.972972972972973
+  },
+  "13": {
+   "n": 3556,
+   "accuracy": 0.9749718785151856,
+   "ones": 0.019966254218222724,
+   "n_multiples": 0,
+   "multiples": null,
+   "dropped": null,
+   "copying": 1.0
+  },
+  "19": {
+   "n": 1658,
+   "accuracy": 0.9746682750301568,
+   "ones": 0.016284680337756333,
+   "n_multiples": 0,
+   "multiples": null,
+   "dropped": null,
+   "copying": 0.9904761904761905
   }
  }
 }

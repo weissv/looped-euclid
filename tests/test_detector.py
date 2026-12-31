@@ -22,6 +22,36 @@ def test_solve_time_needs_the_answer_to_stay():
     assert solve_time(pred, np.array([3, 3, 3])).tolist() == [2, 1, 4]
 
 
+class Answers:
+    """A program given only by its answers."""
+
+    def __init__(self, f):
+        self.f = f
+
+    def run(self, a, b, T):
+        return {"pred": self.f(a, b)[None]}
+
+
+def test_withheld_primes_tell_euclid_from_checking_primes():
+    from euclid.data import STRICT_PRIMES
+    from euclid.detector import prime_test
+
+    def without_11(a, b):
+        g = np.gcd(a, b)
+        while (g % 11 == 0).any():
+            g = np.where(g % 11 == 0, g // 11, g)
+        return g
+    r = prime_test(Answers(np.gcd), 512, 1, STRICT_PRIMES)
+    assert all(v["accuracy"] == v["multiples"] == v["copying"] == 1 and v["dropped"] == v["ones"] == 0 for v in r.values())
+    r = prime_test(Answers(without_11), 512, 1, STRICT_PRIMES)
+    assert r[11]["accuracy"] == r[11]["multiples"] == 0 and r[11]["dropped"] == r[11]["ones"] == 1
+    assert r[13]["accuracy"] == 1 and r[13]["dropped"] == 0
+    r = prime_test(Answers(lambda a, b: np.ones_like(a)), 512, 1, STRICT_PRIMES)  # unsure, not prime by prime
+    assert all(v["ones"] == 1 and v["dropped"] == 0 for v in r.values())
+    r = prime_test(Answers(np.gcd), 512, 1)  # default split: only the primes themselves are withheld
+    assert all(v["n"] > 0 and v["n_multiples"] == 0 for v in r.values())
+
+
 def test_digit_swap_prediction():
     from euclid.detector import _hybrid
     # low 3 binary digits of 37 = 100101 with the high digits of 88 = 1011000

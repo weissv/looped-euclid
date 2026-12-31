@@ -92,6 +92,7 @@ Limits known in advance:
 | separate | 6 | shown the steps, but with a separate answer: does the answer wait for them? |
 | main | seeds 3 to 9 | the question; seeds 0 to 2 are the stage recipe1 |
 | untied | 5 seeds | same depth, no weight sharing |
+| strict | 3 seeds + 2 controls | multiples of 11, 13 and 19 withheld too, see the log |
 | base | 2 x 5 | bases 3 and 10 |
 | budget | 3 x 3 | at most 4, 8 or 32 loops |
 
@@ -165,3 +166,99 @@ algorithm; no gain from extra loops counts against one.
 - **Prediction for the main series, written before the run:** all seven seeds beat the {2, 3} list on both
   scores and reach at least 90% on unseen GCDs; the detector stays undetermined; solve times of any two
   seeds correlate at least 0.7 inside a GCD class.
+
+### 31 December 2026, while the main series is running
+
+Written after seeing the training log of seed 3 up to step 27,000, and no finished network of the main series.
+
+- **Weakness found in the unseen-GCD test.** Only pairs whose GCD is exactly 11, 13, 19 or 21 were withheld.
+  Pairs with GCD 22, 33, 26 and so on stayed in training: 5.1% of the examples have a GCD divisible by 11,
+  4.1% by 13, 2.6% by 19. In base 2, 22 is 11 shifted by one digit. So a network that checks every prime
+  on its own could learn to check 11 and pass. The test excludes a list of known GCDs and memorised
+  pairs. It does **not** exclude prime-by-prime checking. The pointer came from an outside review.
+- **Results so far are not withdrawn**, but "no divisor list can do this" was too strong. The wording is
+  corrected in both README files, and `results/RECIPE1.md` has a dated correction.
+- **New stage "strict"**: every GCD divisible by 11, 13 or 19 is withheld, so no training pair has both numbers
+  divisible by one of them. One number alone still may be. GCD 21 stays withheld as before. Nothing else
+  changes. Seeds 3, 4 and 5, to be compared with the same seeds of the main series. This is not a recipe change.
+- **Control:** a network that has to run Stein's algorithm, trained on the same split. The withheld pairs
+  need at most 12 Stein steps, and 16 loops are available.
+- **Measure:** for each prime p, pairs with GCD exactly p where neither number divides the other. Reported next to
+  it: accuracy on the larger multiples of p, and "dropped", the share of answers equal to the GCD without its
+  factors p, which is what prime-by-prime checking gives for a prime it never learned.
+
+| Outcome, mean over 11, 13 and 19 | Reading |
+|---|---|
+| accuracy at least 90% in two of three seeds | the procedure is not limited to primes it was trained to check |
+| accuracy at most 20% and dropped at least 80% in two of three seeds | evidence for prime-by-prime checking |
+| anything else | partial, reported as it is |
+| control below 90% | the test is not passable on this split, no conclusion from the other networks |
+
+  A seed below 95% on ordinary test pairs counts as not learned and is left out of this reading, but reported.
+- **Prediction, written before the run:** the control passes, the three answer-only networks fail, and most of their
+  wrong answers are "dropped". That would explain why no known algorithm fits their solve times.
+- **What a failure would not show:** that the network computes in no general way at all. It would show that what it
+  learned does not extend to a prime it had no examples for.
+- **Order:** main finishes unchanged, then "strict", then the control for the loop.
+
+### 31 December 2026, second outside review, main series still running
+
+Written with one finished network of the main series (seed 3). Its standard report has been seen: 98.8% on test pairs,
+96.5% on unseen GCDs, undetermined. The probes below have **not** been run on it, only on seeds 0 to 2.
+Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
+
+**Defects found and corrected**
+
+- **Larger numbers were tested on a canvas one digit too wide** in the lower range. Two spare leading zeros alone cost the
+  networks 9 to 13 points on numbers they were trained on. With the right width, seeds 0 to 2 reach 94% on
+  1024..2047, against 86% for the {2, 3, 5, 7} list. The earlier 77 to 83% was an artefact. On 2048..4095, where the canvas really
+  has to grow by two digits, they stay at 71 to 75%. The Stein control behaves the same way: 97% and 68%. So this test
+  measures tolerance to a wider canvas as much as the procedure, and a failure there is not evidence against an algorithm.
+- **"dropped" in the stage "strict" was ambiguous** for GCD exactly p, where it equals the answer 1, the default of an unsure
+  network. It is now counted on larger multiples only (3 for 33, 5 for 55). Pairs where one number divides the
+  other are reported apart, to see whether a network merely avoids the answer 11.
+- Reports of finished networks will be recomputed after the main series. Its running code is not touched.
+
+**What the probes say about seeds 0 to 2** (exploratory)
+
+- **They work from their state, not from the input.** If the input is replaced by another pair after loop 1, they
+  still answer for the first pair in 94 to 98% of cases, and for the second in at most 2%. The state may of course
+  hold a copy of the input. This also means that adding the input at every loop does not explain why the digit swap finds nothing.
+- **The shared order is not a matter of size.** Solve times of two seeds correlate 0.86 to 0.88 for GCD 1, and still 0.82 to
+  0.85 after removing size, bit length and powers of two.
+- **Shared errors have a pattern.** If the GCD is 1 and a - b is 6, 12 or 24, the answer is 3 in 49 to 83% of cases; if a - b is 3,
+  96 or 192, in at most 1.5%. The overall error rate for GCD 1 is 1 to 2%. The same is seen for 5 and 7, more weakly.
+  A possible reading: the networks form differences, remove factors of two, and accept a small odd result too early.
+  This is a **hypothesis**. Checking residues alone would not depend on the size of a - b.
+
+**Predictions for seeds 3 to 9, written before the probes are run on them**
+
+1. For GCD 1 and a - b in {6, 12, 24} together, the answer is 3 in at least 25% of the test pairs; for a - b in {3, 96, 192} together, in at
+   most 5%. Confirmed if both hold in at least six of seven networks.
+2. With the input replaced after loop 2, at least 90% still answer for the first pair, in at least six of seven networks.
+3. On 1024..2047 with the right width, at least 90%, in at least six of seven networks.
+
+**Stage "strict", revised before its run**
+
+- **Second control added**: a network shown subtraction with a separate answer output. The Stein control is taught every
+  step and only shows that the split is learnable. The new one asks whether an answer output that never
+  produced 11, 13 or 19 can still give them. If it fails, a failure of the answer-only networks says little.
+- **Passing is necessary, not sufficient.** Two steps of division followed by removing 2, 3, 5 and 7 would already give 92, 94 and
+  98% on GCD 11, 13 and 19. The same shortcut is right on only 48% of ordinary pairs, so both scores are read together.
+- The threshold for "dropped" (at least 80%) now applies to the larger multiples.
+- **The prediction changes.** The first one, that the networks fail, stays on record above. Two results speak against it:
+  all three seeds are right on every new pair with a prime GCD from 40 to 341 (466 pairs), and the errors
+  point to differences. New prediction: mean accuracy over 11, 13 and 19 of at least 50% in at least two of three seeds.
+
+### 31 December 2026, after the main series
+
+- **All seven networks finished.** See `results/MAIN.md`. Of the four predictions made before the run three hold. **One fails:**
+  seed 5 stays at 85.4% on unseen GCDs, below the 90% that was expected of all seven.
+- **The three predictions about the procedure hold**: the error pattern in 7 of 7 networks, working from the state in 6 of 7, numbers
+  1024 to 2047 in 6 of 7. Seed 5 is the exception in the last two. The pattern is now confirmed; its explanation is not.
+- **Reports were recomputed** for seeds 0 to 9 with the corrected width. Nothing else in them changed.
+- **"strict" moves to rented GPUs** (`scripts/modal_run.py`), written before the run. Settings, seeds and library versions stay the same, the
+  hardware does not. To see whether that matters, seed 3 of the main series is trained there once more. If it falls
+  outside the range of seeds 0 to 9 (96.8 to 99.3% on test pairs, 85.4 to 97.9% on unseen GCDs), the comparison of
+  "strict" with the main series is not used, and the main seeds 3 to 5 are repeated on the same hardware.
+- The predictions and thresholds for "strict" are those of the previous entry.

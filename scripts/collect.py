@@ -28,6 +28,9 @@ for d in sorted(x.parent for x in Path(q.root).rglob("config.json")):
            "accuracy": r["accuracy_by_loops"][T], "balanced": round(r["balanced_accuracy"], 3),
            "list_2_3": round(r["baselines"]["2,3"], 3), "balanced_list_2_3": round(r["balanced_baselines"]["2,3"], 3),
            "unseen_gcd": round(det["sieve"]["unseen_gcd_accuracy"], 3)}
+    row.update({f"gcd_{p}": round(v["accuracy"], 3) for p, v in r.get("withheld_primes", {}).items()})
+    row.update({f"dropped_{p}": round(v["dropped"], 3) for p, v in r.get("withheld_primes", {}).items()
+                if v["dropped"] is not None})
     row.update({f"rho_{k}": round(v, 2) for k, v in det["timing"]["rho"].items()})
     row.update({f"swap_{k}": round(v["hit"], 2) for k, v in (det["swap"] or {}).items() if v})
     if r.get("bigger_numbers"):

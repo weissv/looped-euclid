@@ -26,7 +26,7 @@ import torch
 import torch.nn.functional as F
 
 from . import algorithms as A
-from .data import PairPool, to_digits
+from .data import STRICT_PRIMES, PairPool, to_digits
 from .model import LoopedGCD, ModelConfig, NetSystem, pick_device, save
 
 
@@ -46,6 +46,7 @@ class TrainConfig:
     min_loops: int = 4
     gcd_alpha: float = 1.0
     log_operands: int = 0
+    holdout_multiples: int = 0  # 1: withhold every GCD divisible by 11, 13 or 19, not only 11, 13, 19
     batch: int = 1024
     steps: int = 50_000
     lr: float = 1e-3
@@ -126,7 +127,9 @@ def train(c: TrainConfig, log=print):
     rest = [p for p in model.parameters() if p.ndim < 2]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": c.weight_decay},
                              {"params": rest, "weight_decay": 0.0}], lr=c.lr, betas=(0.9, 0.98))
-    pools = {s: PairPool(c.limit, s, c.gcd_alpha, bool(c.log_operands)) for s in ("train", "val", "unseen_gcd")}
+    primes = STRICT_PRIMES if c.holdout_multiples else ()
+    pools = {s: PairPool(c.limit, s, c.gcd_alpha, bool(c.log_operands), holdout_primes=primes)
+             for s in ("train", "val", "unseen_gcd")}
     start, spent, ck = 0, 0.0, out / "checkpoint.pt"
     if ck.exists():
         z = torch.load(ck, map_location=dev, weights_only=False)

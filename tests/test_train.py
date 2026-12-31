@@ -26,6 +26,6 @@ def test_resume_is_exact(tmp_path):
 
 
 def test_supervised_and_untied_run(tmp_path):
-    for i, kw in enumerate((dict(supervision="stein"), dict(tied=0))):
+    for i, kw in enumerate((dict(supervision="stein"), dict(tied=0), dict(holdout_multiples=1))):
         train(TrainConfig(out=str(tmp_path / str(i)), limit=16, d=16, heads=2, layers=1, batch=16, steps=3,
                           min_loops=2, max_loops=3, eval_every=3, eval_pairs=32, device="cpu", **kw), lambda s: None)

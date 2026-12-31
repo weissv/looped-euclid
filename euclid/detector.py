@@ -48,7 +48,7 @@ def _partial(t, s, controls):
 
 def _rhos(t, S, a, b, g):
     """Per algorithm: size-controlled rank correlation, averaged over GCD classes
-    in which solve time varies at all (weighted by class size)."""
+    and weighted by class size. Classes with constant solve time count as zero."""
     num, den = {n: 0.0 for n in S}, 0
     for c in np.unique(g):
         m = g == c
@@ -109,6 +109,37 @@ def sieve_test(system, a, b, T, unseen=None):
     if unseen is not None:
         ua, ub = unseen
         out["unseen_gcd_accuracy"] = float((system.run(ua, ub, T)["pred"][-1] == np.gcd(ua, ub)).mean())
+    return out
+
+
+def prime_test(system, limit, T, holdout_primes=()):
+    """Withheld GCDs prime by prime. Pairs where copying the smaller number is enough count only in `copying`.
+
+    accuracy    right answers when the GCD is p itself
+    multiples   right answers when it is a larger multiple of p (only if those were withheld too)
+    ones        answers 1 when the GCD is p. Says little: 1 is also the default of an unsure network.
+    dropped     among larger multiples of p: answers equal to the GCD without its factors p, such as 3
+                for 33. A network that checks each prime on its own does this for an unknown prime.
+    copying     right answers when one number divides the other. If these fail too, the network avoids
+                the answer itself, and a low `accuracy` says nothing about how it computes.
+    """
+    from .data import STRICT_PRIMES, PairPool
+    u = PairPool(limit, "unseen_gcd", holdout_primes=holdout_primes)
+    k = (u.a % u.b != 0) & (u.b % u.a != 0)
+    g = u.g
+    pred, out = system.run(u.a, u.b, T)["pred"][-1], {}
+    mean = lambda v: float(v.mean()) if v.size else None
+    for p in STRICT_PRIMES:
+        one, more, rest = k & (g == p), k & (g % p == 0) & (g > p), g.copy()
+        if not one.any():
+            continue
+        while (rest % p == 0).any():
+            rest = np.where(rest % p == 0, rest // p, rest)
+        more_than_p = more & (rest > 1)
+        out[p] = {"n": int(one.sum()), "accuracy": mean((pred == g)[one]), "ones": mean((pred == 1)[one]),
+                  "n_multiples": int(more.sum()), "multiples": mean((pred == g)[more]),
+                  "dropped": mean((pred == rest)[more_than_p]),
+                  "copying": mean((pred == g)[~k & (g % p == 0)])}
     return out
 
 
@@ -218,17 +249,17 @@ def verdict(timing, sieve, swap=None, rules=RULES):
     return v
 
 
-def full_report(system, limit=256, T=32, per_class=400, seed=0, swap=True, n_boot=200):
+def full_report(system, limit=256, T=32, per_class=400, seed=0, swap=True, n_boot=200, holdout_primes=()):
     from .data import PairPool, diagnostic_pairs
     a, b, g = diagnostic_pairs(limit, "test", per_class=per_class, seed=seed)
     perm = np.random.default_rng(seed).permutation(len(a))
     a, b = a[perm], b[perm]
-    u = PairPool(limit, "unseen_gcd")
+    u = PairPool(limit, "unseen_gcd", holdout_primes=holdout_primes)
     # If one number divides the other, copying the smaller one is enough: leave those out.
     k = (u.a % u.b != 0) & (u.b % u.a != 0)
     unseen = (u.a[k], u.b[k])
     # errors are scored on every GCD, not only on the classes used for timing
-    te = PairPool(limit, "test")
+    te = PairPool(limit, "test", holdout_primes=holdout_primes)
     i = np.random.default_rng(seed).permutation(len(te))[:8000]
     tm = timing_test(system, a, b, T, n_boot=n_boot, seed=seed)
     sv = sieve_test(system, te.a[i], te.b[i], T, unseen)

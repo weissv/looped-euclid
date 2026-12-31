@@ -33,7 +33,7 @@ subtracted again and again. Division with remainder is the later shortcut.
 
 ## Status
 
-The main series has not been run, so the question is **open**. What exists so far:
+The main series is finished. The networks do find a way that carries over to withheld GCDs, but **which one is still open**. What exists so far:
 
 - The detector names the algorithm in 180 of 180 checks on known programs, traps included, and in
   a real network that has to run Stein's algorithm.
@@ -42,12 +42,18 @@ The main series has not been run, so the question is **open**. What exists so fa
   also shown the subtraction steps reaches 100%, and answers before the subtraction ends. See
   [results/FEASIBILITY.md](results/FEASIBILITY.md) and the earlier [results/PILOT.md](results/PILOT.md).
 - **On numbers up to 1023, answers alone are enough.** Three networks of three reach 98 to 99%, and 94 to 97%
-  on GCDs they never saw, which no divisor list can do. They agree on which pairs are hard, but the procedure
+  on four GCDs withheld from training. Their multiples, such as 22 for 11, were still shown, so this rules out a list
+  of known GCDs but not checking every prime separately. They agree on which pairs are hard, but the procedure
   matches none of the algorithms we know. See [results/RECIPE1.md](results/RECIPE1.md).
 - **The same depth without the loop** (five networks): 72 to 77% on new pairs, 10 to 15% on unseen GCDs. This network
   also has 16 times the parameters and a different loss schedule, so the loop is not yet proven to be the reason.
   See [results/UNTIED.md](results/UNTIED.md).
-- Next: the main series, seven new looped networks.
+- **Main series, seven new looped networks:** 97 to 99% on new pairs. Six of seven reach 94 to 98% on unseen GCDs, one stays at 85%,
+  so the prediction that all seven pass 90% failed. The detector names no algorithm. See [results/MAIN.md](results/MAIN.md).
+- **All seven make the same odd mistake**, predicted from the first three networks: if the GCD is 1 and the numbers differ
+  by 6, 12 or 24, the answer is 3 in 57 to 73% of cases, but almost never if they differ by 3, 96 or 192. This hints at
+  a procedure built on differences. It does not prove one.
+- Next: a stricter test that withholds the multiples as well, then a control for the loop.
 
 ## Run it
 
@@ -78,6 +84,8 @@ bash scripts/mac.sh                # environment, tests, commit and push, first 
 | `euclid/detector.py` | three tests that name the algorithm |
 | `euclid/model.py`, `train.py` | the looped transformer and a resumable trainer |
 | `scripts/parallel.py`, `mac.sh` | train on the whole machine, resumable |
+| `scripts/modal_run.py` | the same runs on rented GPUs |
+| `scripts/probes.py` | wider canvas, replaced input, the error pattern |
 | `scripts/one_step.py` | how deep a block must be to hold one step of each algorithm |
 | `docs/related_work.md` | what has been done before, and what we may not claim |
 
