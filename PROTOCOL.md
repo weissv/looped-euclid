@@ -93,6 +93,8 @@ Limits known in advance:
 | main | seeds 3 to 9 | the question; seeds 0 to 2 are the stage recipe1 |
 | untied | 5 seeds | same depth, no weight sharing |
 | loop16 | 5 seeds | weight sharing, but always 16 loops, as in untied |
+| small | 5 seeds | no weight sharing, but as few parameters as the looped network |
+| big | 5 seeds, not scheduled | weight sharing with as many parameters as untied |
 | strict | 3 seeds + 2 controls | multiples of 11, 13 and 19 withheld too, see the log |
 | strict_more | 7 seeds | the same split, seeds 0 to 2 and 6 to 9 |
 | base | 2 x 5 | bases 3 and 10 |
@@ -332,3 +334,49 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
   **The random number of loops is not needed. The prediction holds.**
 - **What is left** is sharing the weights, together with the smaller size it brings. This stage cannot separate the two.
 - **Not decided yet:** a network without sharing and with about 0.10 million parameters. Its settings and prediction would be written before the run.
+
+### 31 December 2026, before the check "where does the shared mistake come from"
+
+- **Why:** all networks that learned answer 3 when the GCD is 1 and a - b is 6, 12 or 24, but not when it is 3, 96 or 192. This is the best clue to their
+  procedure. It could also come from the training data or the task, and then it says nothing about a procedure.
+- **What:** the same measure on finished networks that did not learn: the five of "untied", and the six of "strict" and "strict_more" below
+  95% on test pairs. No training. `scripts/mistake.py`, which also gives the rate of the answer 3 for every other difference.
+- **A network shows the mistake** by the rule used so far: at least 25% for 6, 12, 24 and at most 5% for 3, 96, 192.
+
+| "untied" networks that show it | Reading |
+|---|---|
+| 4 or 5 of 5 | it comes from the data or the task and is no evidence about the procedure |
+| 0 or 1 of 5 | it belongs to the networks that learned. That is still no proof of a procedure |
+| 2 or 3 of 5 | open |
+
+- **Prediction:** 0 or 1 of 5. Confidence is moderate. For the six networks of the stricter split there is no prediction, they are descriptive.
+
+### 31 December 2026, after the check "where does the shared mistake come from"
+
+- **0 of 5 "untied" networks show the full pattern, the prediction holds**, see `results/MISTAKE.md`. The rule was too coarse, though: all five answer 3 for 6, 12 and
+  24 in 32 to 65% of cases, and for 3, 96 and 192 as well.
+- **A simple reason, found after the measurement:** among training examples with such a difference and an odd number, the GCD is 3 in about 60% of cases. The mistake is
+  therefore weak evidence about the procedure. The guess "form differences, remove factors of two, accept a small odd result too early" loses its main support.
+- This check and its rule were committed together. The rule was written first, but the commit history cannot show that.
+
+### 31 December 2026, before the stage "small"
+
+- **Why:** sharing the weights also makes the network 16 times smaller. "loop16" and "untied" differ in both.
+- **What:** the network of "untied" with width 16 instead of 64: 32 layers with their own weights, 104,722 parameters against 99,946 of the looped one. The loss is always taken
+  after layer 32. Seeds 0 to 4, the usual split, 50,000 steps, nothing else changed. Trained on the Mac, like "untied". The number is fixed: no
+  seed is added, dropped or trained longer after the results are seen.
+- **A network passes** as in "loop16": at least 95% on test pairs and at least 80% on unseen GCDs (mean of the last three evaluations in the log).
+  The reading is in `scripts/size_reading.py`, also written before the run.
+
+| Networks that pass | Reading |
+|---|---|
+| 4 or 5 of 5 | a small size is enough without sharing. The claim that sharing matters falls and has to be rewritten |
+| 0 or 1 of 5 | a small size alone is not enough. It stays possible that width 16 is too narrow for the task |
+| 2 or 3 of 5 | open |
+
+- **What it cannot show:** with the same number of parameters the widths differ, 16 against 64, and so does the size of each attention head, 4 against 16. A failure is
+  therefore weaker evidence than a success. The learning rate was chosen for the looped network and is not tuned here.
+- **Descriptive:** accuracy on training pairs minus test pairs. A gap means memorising, two low values mean that the network cannot fit the task.
+- **Prediction:** 0 or 1 of 5 pass, and the gap is smaller than in "untied" (10 to 13 points). Confidence is moderate.
+- **The other missing case, "big"** (shared weights, width 256, 1,578,922 parameters), takes about 7.6 hours per network on the Mac. It is not scheduled.
+  Its prediction would be written before its run.

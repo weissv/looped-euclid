@@ -51,8 +51,9 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Main series, seven new looped networks:** 97 to 99% on new pairs. Six of seven reach 94 to 98% on unseen GCDs, one stays at 85%,
   so the prediction that all seven pass 90% failed. The detector names no algorithm. See [results/MAIN.md](results/MAIN.md).
 - **All seven make the same odd mistake**, predicted from the first three networks: if the GCD is 1 and the numbers differ
-  by 6, 12 or 24, the answer is 3 in 57 to 73% of cases, but almost never if they differ by 3, 96 or 192. This hints at
-  a procedure built on differences. It does not prove one.
+  by 6, 12 or 24, the answer is 3 in 57 to 73% of cases, but almost never if they differ by 3, 96 or 192. A later
+  check found a simple reason: in the training data, 3 is the more frequent answer for such differences. Networks that did not learn make the same
+  mistake, so it says little about the procedure. See [results/MISTAKE.md](results/MISTAKE.md).
 - **Stricter test, multiples of 11, 13 and 19 withheld as well: inconclusive.** Two of three networks did not learn even the ordinary task.
   The third is right on 68% of pairs with GCD 11, 13 or 19, too often for checking primes one by one, but it is one network.
   See [results/STRICT.md](results/STRICT.md).
@@ -62,7 +63,7 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Control for the loop:** with the loss always after loop 16, as in the networks without sharing, all five looped networks still reach 99% on
   new pairs and 97 to 98% on unseen GCDs. So the random number of loops is not the reason. Sharing the weights also makes the network
   16 times smaller, and these two are not separated yet. See [results/LOOP16.md](results/LOOP16.md).
-- Next: separating weight sharing from size.
+- Next: five small networks without sharing, 0.10 million parameters, to separate weight sharing from size.
 
 ## Run it
 

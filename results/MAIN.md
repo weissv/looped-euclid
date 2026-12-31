@@ -56,6 +56,7 @@ uses it. Seed 5 learned late: it passed 50% on unseen GCDs near step 29,000, the
 
 ## What cannot be said
 
+- **That the shared mistake is a trace of the procedure.** A later check found a simpler reason in the training data, see `MISTAKE.md`.
 - **What the procedure is.** "Form differences, remove factors of two, accept a small odd result too early" agrees with the error
   pattern, but other procedures may agree with it as well. It needs a test that could refute it.
 - **That unseen GCDs are solved without checking primes.** Multiples of 11, 13 and 19 were in training. The stage "strict" tests this.

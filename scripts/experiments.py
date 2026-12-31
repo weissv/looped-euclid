@@ -40,6 +40,10 @@ def stages():
         "untied": {f"untied_b2_s{i}": dict(seed=i, tied=0, min_loops=16) for i in range(5)},
         # The loop, but always 16 times, as in "untied". The two then differ only in sharing the weights (and so in size).
         "loop16": {f"loop16_b2_s{i}": dict(seed=i, min_loops=16) for i in range(5)},
+        # Sharing or size? With "untied" (own weights, 1.59 M) and "loop16" (shared, 0.10 M) these two fill the table:
+        # own weights with 0.10 M parameters, and shared weights with 1.58 M. The width has to change for that.
+        "small": {f"untied_small_b2_s{i}": dict(seed=i, tied=0, min_loops=16, d=16) for i in range(5)},
+        "big": {f"loop16_big_b2_s{i}": dict(seed=i, min_loops=16, d=256) for i in range(5)},
         # The multiples of 11, 13 and 19 are withheld too. Same seeds as in "main", for a paired comparison.
         # Controls. Stein: the split is learnable at all. Subtraction with a separate answer: can an answer
         # that never was 11, 13 or 19 be read from the state of an algorithm? That one is the fairer control.
