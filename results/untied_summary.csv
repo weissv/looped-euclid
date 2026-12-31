@@ -1,0 +1,6 @@
+run,shown,verdict,accuracy,balanced,list_2_3,balanced_list_2_3,unseen_gcd,rho_remainder,rho_subtractive,rho_stein
+untied_b2_s0,answer,not learned,0.7362,0.468,0.927,0.462,0.129,0.03,0.06,0.03
+untied_b2_s1,answer,not learned,0.722,0.433,0.927,0.462,0.105,0.01,0.07,0.06
+untied_b2_s2,answer,not learned,0.7685,0.515,0.927,0.462,0.154,0.01,0.08,0.01
+untied_b2_s3,answer,not learned,0.7305,0.463,0.927,0.462,0.116,0.02,0.06,0.03
+untied_b2_s4,answer,not learned,0.743,0.462,0.927,0.462,0.126,0.01,0.08,0.03

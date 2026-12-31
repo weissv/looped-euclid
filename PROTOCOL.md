@@ -154,3 +154,14 @@ algorithm; no gain from extra loops counts against one.
   title of the work has to change.
 - **Search for the unknown procedure is exploratory.** A candidate found on seeds 0 to 2 has to be tested on
   seeds 3 to 9.
+
+### 31 December 2026, after the untied stage
+
+- **The prediction holds**: without weight sharing all five seeds stay at 10 to 15% on unseen GCDs, against
+  94 to 97% for the looped network. See `results/UNTIED.md`. The title stays.
+- **This does not yet show that sharing is the cause.** The network without sharing has 16 times the
+  parameters, and its loss is always taken after loop 16 instead of a random loop from 4 to 16.
+- **Next is the main series, seeds 3 to 9, unchanged.** No recipe change: 1 of 5 used.
+- **Prediction for the main series, written before the run:** all seven seeds beat the {2, 3} list on both
+  scores and reach at least 90% on unseen GCDs; the detector stays undetermined; solve times of any two
+  seeds correlate at least 0.7 inside a GCD class.

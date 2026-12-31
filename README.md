@@ -44,7 +44,10 @@ The main series has not been run, so the question is **open**. What exists so fa
 - **On numbers up to 1023, answers alone are enough.** Three networks of three reach 98 to 99%, and 94 to 97%
   on GCDs they never saw, which no divisor list can do. They agree on which pairs are hard, but the procedure
   matches none of the algorithms we know. See [results/RECIPE1.md](results/RECIPE1.md).
-- Next: the same network without the loop. Until then we cannot say that the loop is the reason.
+- **The same depth without the loop** (five networks): 72 to 77% on new pairs, 10 to 15% on unseen GCDs. This network
+  also has 16 times the parameters and a different loss schedule, so the loop is not yet proven to be the reason.
+  See [results/UNTIED.md](results/UNTIED.md).
+- Next: the main series, seven new looped networks.
 
 ## Run it
 
