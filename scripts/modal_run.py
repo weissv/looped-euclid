@@ -11,6 +11,7 @@ interrupted ones continue from the last checkpoint, exactly as on a laptop.
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import modal
@@ -79,15 +80,22 @@ def speed(seconds: int = 40):
                                  "device": "cuda"}, out=d, max_minutes=seconds / 60), lambda s: None)
             z = json.loads((Path(d) / "log.jsonl").read_text().splitlines()[-1])
             out[name] = 60_000 * z["minutes"] / z["step"]
+            print(f"{torch.cuda.get_device_name()}: {name} {out[name]:.1f} ms per step", flush=True)  # stays in the app log
     return torch.cuda.get_device_name(), out
 
 
 @app.local_entrypoint()
-def bench(gpus: str = "L4,A10,A100-40GB"):
+def bench(gpus: str = "A10,A100-40GB,L4", wait: int = 240):
+    end = time.time() + wait
     calls = {g: speed.with_options(gpu=g).spawn() for g in gpus.split(",")}
     for g, c in calls.items():
-        card, ms = c.get()
-        print(f"{card} ({g})")
+        try:
+            card, ms = c.get(timeout=max(1, end - time.time()))
+        except TimeoutError:  # the card may be sold out, do not hold back the others
+            print(f"{g}: no result in {wait} s", flush=True)
+            c.cancel()
+            continue
+        print(f"{card} ({g})", flush=True)
         for name, v in ms.items():
             h = v * 50_000 / 3.6e6
             print(f"   {name:16} {v:6.1f} ms per step   {60 * h:5.0f} min and ${h * PRICE.get(g, float('nan')):.2f} per network")

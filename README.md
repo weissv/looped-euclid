@@ -53,7 +53,10 @@ The main series is finished. The networks do find a way that carries over to wit
 - **All seven make the same odd mistake**, predicted from the first three networks: if the GCD is 1 and the numbers differ
   by 6, 12 or 24, the answer is 3 in 57 to 73% of cases, but almost never if they differ by 3, 96 or 192. This hints at
   a procedure built on differences. It does not prove one.
-- Next: a stricter test that withholds the multiples as well, then a control for the loop.
+- **Stricter test, multiples of 11, 13 and 19 withheld as well: inconclusive.** Two of three networks did not learn even the ordinary task.
+  The third is right on 68% of pairs with GCD 11, 13 or 19, too often for checking primes one by one, but it is one network.
+  See [results/STRICT.md](results/STRICT.md).
+- Next: more seeds of the stricter test, and a control for the loop.
 
 ## Run it
 

@@ -56,6 +56,7 @@ class TrainConfig:
     seed: int = 0
     eval_every: int = 1000
     eval_pairs: int = 4096
+    keep_models: int = 0      # also keep the model every so many steps, in models/ (a multiple of eval_every)
     max_minutes: float = 0.0  # stop cleanly after this long (0: no limit)
     device: str = "auto"
     threads: int = 0
@@ -138,6 +139,9 @@ def train(c: TrainConfig, log=print):
         rng.bit_generator.state = z["rng"]
         start, spent = z["step"], z["spent"]
         log(f"resumed at step {start}")
+        if (out / "log.jsonl").exists():  # steps after the checkpoint are trained again, do not log them twice
+            rows = [r for r in (out / "log.jsonl").read_text().splitlines() if json.loads(r)["step"] <= start]
+            (out / "log.jsonl").write_text("".join(r + "\n" for r in rows))
     fwd = torch.compile(model) if c.compile else model
     amp = torch.autocast(dev.type, torch.bfloat16, enabled=bool(c.amp))
 
@@ -147,6 +151,9 @@ def train(c: TrainConfig, log=print):
         torch.save(z, out / "tmp.pt")
         (out / "tmp.pt").replace(ck)
         save(out / "model.pt", model, {"step": step, "train": asdict(c)})
+        if c.keep_models and step % c.keep_models == 0:
+            (out / "models").mkdir(exist_ok=True)
+            save(out / "models" / f"{step:06d}.pt", model, {"step": step, "train": asdict(c)})
 
     enc = lambda v: torch.as_tensor(to_digits(v, c.base, c.width), device=dev)
     t0, run_loss, done = time.time(), [], False

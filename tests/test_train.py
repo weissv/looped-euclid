@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 from euclid import algorithms as A
 from euclid.data import from_digits
@@ -23,6 +25,26 @@ def test_resume_is_exact(tmp_path):
         train(c, q)
     x, y = load(tmp_path / "a" / "model.pt")[0], load(tmp_path / "b" / "model.pt")[0]
     assert all(np.allclose(p.detach(), r.detach(), atol=1e-6) for p, r in zip(x.parameters(), y.parameters()))
+
+
+def test_keeping_models_changes_nothing(tmp_path):
+    kw = dict(limit=16, d=16, heads=2, layers=1, batch=32, min_loops=1, max_loops=2, eval_every=2, steps=6,
+              eval_pairs=64, device="cpu", warmup=2)
+    q = lambda s: None
+    train(TrainConfig(out=str(tmp_path / "a"), **kw), q)
+    train(TrainConfig(out=str(tmp_path / "b"), keep_models=2, **kw), q)
+    kept = sorted(p.name for p in (tmp_path / "b" / "models").iterdir())
+    assert kept == ["000002.pt", "000004.pt", "000006.pt"]
+    x = load(tmp_path / "a" / "model.pt")[0]
+    for y in (load(tmp_path / "b" / "model.pt")[0], load(tmp_path / "b" / "models" / kept[-1])[0]):
+        assert all((p == r).all() for p, r in zip(x.parameters(), y.parameters()))
+    # A container that dies after logging a step but before saving it: the step is logged once.
+    row = (tmp_path / "a" / "log.jsonl").read_text().splitlines()[-1].replace('"step": 6', '"step": 8')
+    with open(tmp_path / "a" / "log.jsonl", "a") as f:
+        f.write(row + "\n")
+    train(TrainConfig(out=str(tmp_path / "a"), **{**kw, "steps": 8}), q)
+    steps = [json.loads(r)["step"] for r in (tmp_path / "a" / "log.jsonl").read_text().splitlines()]
+    assert steps == [2, 4, 6, 8]
 
 
 def test_supervised_and_untied_run(tmp_path):

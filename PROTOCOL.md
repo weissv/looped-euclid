@@ -93,6 +93,7 @@ Limits known in advance:
 | main | seeds 3 to 9 | the question; seeds 0 to 2 are the stage recipe1 |
 | untied | 5 seeds | same depth, no weight sharing |
 | strict | 3 seeds + 2 controls | multiples of 11, 13 and 19 withheld too, see the log |
+| strict_more | 7 seeds | the same split, seeds 0 to 2 and 6 to 9 |
 | base | 2 x 5 | bases 3 and 10 |
 | budget | 3 x 3 | at most 4, 8 or 32 loops |
 
@@ -262,3 +263,37 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
   outside the range of seeds 0 to 9 (96.8 to 99.3% on test pairs, 85.4 to 97.9% on unseen GCDs), the comparison of
   "strict" with the main series is not used, and the main seeds 3 to 5 are repeated on the same hardware.
 - The predictions and thresholds for "strict" are those of the previous entry.
+
+### 31 December 2026, after the stage "strict"
+
+- **Hardware check passed.** Seed 3 of the main series, trained again on an A10: 98.2% and 93.5%, inside the range of seeds 0 to 9.
+- **"strict" is inconclusive.** See `results/STRICT.md`. Two of three answer-only networks stay below 95% on ordinary pairs and are left out
+  by the rule above. The third has 67.8% on GCD 11, 13 and 19. No row of the outcome table is reached.
+- **The revised prediction fails** (one of three seeds instead of two). So does the first one.
+- **The Stein control passes with 100%. The subtraction control has 77.4%**, so the 90% threshold was too high for a separate answer output.
+  It is not changed after the fact; a further series would need its own threshold, written before the run.
+
+### 31 December 2026, before the stage "strict_more"
+
+- **What:** the split and settings of "strict", seeds 0, 1, 2, 6, 7, 8 and 9, on the same A10 cards. That makes ten seeds with each split. The number
+  is fixed: no seed is added, dropped or trained longer after the results are seen.
+- **Why:** "strict" left one readable network. It suggested two things: that the missing examples hinder learning, and
+  that a network can find the general procedure and lose it again. Both came from looking at the results, so they need new networks.
+- **Only the seven new seeds are read by the rules below.** Seeds 3 to 5 are shown next to them. The rules are in
+  `scripts/strict_reading.py`, also written before the run.
+- **New in the code:** the model is kept every 1,000 steps. A test checks that this does not change the training.
+
+| Question | Measure | Reading |
+|---|---|---|
+| 1. Do the missing examples hinder learning? | networks with at least 95% on test pairs at 16 loops; with the usual split 10 of 10 | at most 3 of 7: yes (Fisher p < 0.02); 6 or 7: no sign of it; 4 or 5: open |
+| 2. Does the procedure carry over to primes without examples? | mean over GCD 11, 13 and 19, end of training, networks that learned | at least 50% in two thirds of them: carries over; at most 20% with "dropped" at least 80% in two thirds: prime by prime; otherwise mixed |
+| 3. Is it lost again? | withheld GCDs in the log: best mean of three evaluations in a row minus the last such mean, while validation falls by at most 1 point | at least 10 points in half of the networks that learned: confirmed; in none: not confirmed; otherwise mixed |
+| 4. Is it the same procedure as in the main series? | GCD 1, answer 3: at least 25% for a - b of 6, 12, 24 and at most 5% for 3, 96, 192 | in two thirds of the networks that learned: confirmed |
+
+- With fewer than three networks that learned, questions 2 to 4 are not read.
+- **Why 50% and not 90%:** the control that holds the subtraction states reached 77%, so 90% cannot be asked of a separate answer output.
+  Checking primes one by one would give close to 0%. The threshold is lower than before and was chosen after seeing 68% on
+  seed 4, so it says "carries over in part", not "solved".
+- **Why 10 points:** in the ten networks with the usual split the same measure gives 0 to 2.3 points; seed 4 of "strict" gives 23.6.
+- **Predictions:** 1. between 3 and 5 of 7 learn. 2. Carries over. 3. Confirmed. 4. Confirmed. The least certain is the third: it rests on one network.
+- Accuracy on 11, 13 and 19 along the way, from the kept models, is descriptive only.

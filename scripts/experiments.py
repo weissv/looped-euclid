@@ -45,6 +45,9 @@ def stages():
                    "strict_stein_b2_s3": dict(supervision="stein", seed=3, holdout_multiples=1),
                    "strict_subtractive_plus_answer_b2_s3": dict(supervision="subtractive", answer_from_trace=0, seed=3,
                                                                 holdout_multiples=1)},
+        # The remaining seeds of the same split: with "strict" ten seeds, as many as with the usual split.
+        "strict_more": {f"strict_b2_s{i}": dict(seed=i, holdout_multiples=1, keep_models=1000)
+                        for i in (0, 1, 2, 6, 7, 8, 9)},
         # 5. Does the number base choose the algorithm?
         "base": {f"answer_b{b}_s{i}": dict(base=b, seed=i) for b in (3, 10) for i in range(5)},
         # 6. Does the loop budget choose it?
