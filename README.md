@@ -56,7 +56,10 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Stricter test, multiples of 11, 13 and 19 withheld as well: inconclusive.** Two of three networks did not learn even the ordinary task.
   The third is right on 68% of pairs with GCD 11, 13 or 19, too often for checking primes one by one, but it is one network.
   See [results/STRICT.md](results/STRICT.md).
-- Next: more seeds of the stricter test, and a control for the loop.
+- **Seven more seeds of the stricter test:** three learned the task, and all three are right on 76 to 84% of pairs with GCD 11, 13 or 19, primes
+  they had no example of. Checking primes one by one cannot do that. The other four did not learn at all, while with the usual split
+  all ten networks did. See [results/STRICT_MORE.md](results/STRICT_MORE.md).
+- Next: a control for the loop.
 
 ## Run it
 

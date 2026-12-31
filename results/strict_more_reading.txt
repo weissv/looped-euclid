@@ -1,0 +1,11 @@
+run=strict_b2_s0  test=0.785  mean=0.066  dropped=0.373  peak=0.201  peak_step=44000  end=0.197  loss=0.003  val_change=-0.000  answer3=0.838  answer3_large=0.492
+run=strict_b2_s1  test=0.985  mean=0.761  dropped=0.080  peak=0.940  peak_step=27000  end=0.850  loss=0.090  val_change=0.017  answer3=0.744  answer3_large=0.000
+run=strict_b2_s2  test=0.762  mean=0.019  dropped=0.464  peak=0.115  peak_step=24000  end=0.092  loss=0.023  val_change=0.015  answer3=0.820  answer3_large=0.625
+run=strict_b2_s6  test=0.984  mean=0.775  dropped=0.079  peak=0.965  peak_step=32000  end=0.926  loss=0.039  val_change=0.012  answer3=0.641  answer3_large=0.000
+run=strict_b2_s7  test=0.770  mean=0.028  dropped=0.454  peak=0.134  peak_step=28000  end=0.115  loss=0.019  val_change=0.007  answer3=0.906  answer3_large=0.891
+run=strict_b2_s8  test=0.766  mean=0.016  dropped=0.510  peak=0.097  peak_step=25000  end=0.073  loss=0.024  val_change=0.039  answer3=0.539  answer3_large=0.523
+run=strict_b2_s9  test=0.987  mean=0.838  dropped=0.020  peak=0.945  peak_step=36000  end=0.886  loss=0.059  val_change=0.013  answer3=0.564  answer3_large=0.000
+1 learned: 3 of 7: the missing examples hinder learning
+2 withheld primes: 3 of 3 at least 50%, 0 prime by prime: carries over
+3 lost again: 0 of 3: not confirmed
+4 same mistake: 3 of 3: confirmed

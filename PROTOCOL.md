@@ -297,3 +297,10 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
 - **Why 10 points:** in the ten networks with the usual split the same measure gives 0 to 2.3 points; seed 4 of "strict" gives 23.6.
 - **Predictions:** 1. between 3 and 5 of 7 learn. 2. Carries over. 3. Confirmed. 4. Confirmed. The least certain is the third: it rests on one network.
 - Accuracy on 11, 13 and 19 along the way, from the kept models, is descriptive only.
+
+### 31 December 2026, after the stage "strict_more"
+
+- **Read by the rules written before**, see `results/STRICT_MORE.md`. 1. The missing examples hinder learning: 3 of 7 learned. 2. The procedure carries over
+  to primes without examples: 3 of 3, 76 to 84%. 3. "Lost again" is **not confirmed**: 0 of 3. 4. The same mistake as in the main series: 3 of 3.
+- **Three of four predictions hold, the third fails.** The networks lose 4 to 9 points, less than the 10 asked for. The threshold is not changed.
+- **Next is the control for the loop.** Its settings and prediction are still to be written.
