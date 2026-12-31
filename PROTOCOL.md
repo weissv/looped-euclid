@@ -92,6 +92,7 @@ Limits known in advance:
 | separate | 6 | shown the steps, but with a separate answer: does the answer wait for them? |
 | main | seeds 3 to 9 | the question; seeds 0 to 2 are the stage recipe1 |
 | untied | 5 seeds | same depth, no weight sharing |
+| loop16 | 5 seeds | weight sharing, but always 16 loops, as in untied |
 | strict | 3 seeds + 2 controls | multiples of 11, 13 and 19 withheld too, see the log |
 | strict_more | 7 seeds | the same split, seeds 0 to 2 and 6 to 9 |
 | base | 2 x 5 | bases 3 and 10 |
@@ -304,3 +305,23 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
   to primes without examples: 3 of 3, 76 to 84%. 3. "Lost again" is **not confirmed**: 0 of 3. 4. The same mistake as in the main series: 3 of 3.
 - **Three of four predictions hold, the third fails.** The networks lose 4 to 9 points, less than the 10 asked for. The threshold is not changed.
 - **Next is the control for the loop.** Its settings and prediction are still to be written.
+
+### 31 December 2026, before the stage "loop16"
+
+- **Why:** the looped networks differ from "untied" in three things: shared weights, 16 times fewer parameters, and a loss taken after a random
+  loop from 4 to 16 instead of always after loop 16. So far the difference cannot be put down to the loop.
+- **What:** the looped network with the loss always after loop 16. Seeds 0 to 4, the seeds of "untied", the usual split, nothing else changed. NVIDIA A10 cards.
+  The number is fixed: no seed is added, dropped or trained longer after the results are seen.
+- **A network passes** with at least 95% on test pairs and at least 80% on unseen GCDs (mean of the last three evaluations in the log), both
+  at 16 loops. By this rule 10 of 10 networks with random loops pass and 0 of 5 without sharing.
+- **The reading** is in `scripts/loop_reading.py`, also written before the run.
+
+| Networks that pass | Reading |
+|---|---|
+| 4 or 5 of 5 | the random number of loops is not needed. What is left is sharing the weights, together with the smaller size it brings (Fisher p < 0.03 against "untied") |
+| 0 or 1 of 5 | sharing alone is not enough, the random number of loops is needed. The claim about the loop has to be rewritten |
+| 2 or 3 of 5 | open |
+
+- **What it cannot separate:** sharing and size. A network without sharing but with about 0.10 million parameters would be needed for that.
+- **Prediction:** at least 4 of 5 pass. Confidence is moderate: a random number of loops also trains early answers, which may make learning
+  easier, and "strict" showed that small changes can stop these networks from learning.

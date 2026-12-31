@@ -38,6 +38,8 @@ def stages():
         "main": {f"answer_b2_s{i}": dict(seed=i) for i in range(3, 10)},
         # 4. Same total depth without weight sharing.
         "untied": {f"untied_b2_s{i}": dict(seed=i, tied=0, min_loops=16) for i in range(5)},
+        # The loop, but always 16 times, as in "untied". The two then differ only in sharing the weights (and so in size).
+        "loop16": {f"loop16_b2_s{i}": dict(seed=i, min_loops=16) for i in range(5)},
         # The multiples of 11, 13 and 19 are withheld too. Same seeds as in "main", for a paired comparison.
         # Controls. Stein: the split is learnable at all. Subtraction with a separate answer: can an answer
         # that never was 11, 13 or 19 be read from the state of an algorithm? That one is the fairer control.
