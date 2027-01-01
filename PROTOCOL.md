@@ -490,3 +490,84 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
   **not** been run on any network that was trained on answers only.
 - **Prediction for seeds 0 to 2:** the swap names nothing. No move is a step. "reflect" leaves a trace in all three, because their errors follow a - b. "residue" stays below 0.60. The route
   is not "multiples". Confidence is low, except for the swap.
+
+### 1 January 2027, exploration on seeds 0 to 2, and the first round of further moves
+
+- **Result of the first run** (`results/procedure_explore.json`), threshold for a step 0.90:
+
+| | add | reflect | double | residue | swap | route |
+|---|---|---|---|---|---|---|
+| seed 0 | 0.92 | 0.90 (just below) | 0.87 | 0.49 | none | unclear |
+| seed 1 | 0.92 | 0.96 | 0.85 | 0.52 | none | unclear |
+| seed 2 | 0.93 | 0.94 | 0.86 | 0.49 | none | unclear |
+
+- **The prediction failed in its main part.** It said that no move is a step; "add" is one in all three. Right were: swap, "residue" and route.
+- **By the table this reads "the networks subtract". It is not accepted yet.** "double" is at 0.85 to 0.87 here and at 0.63 to 0.71 in networks that do subtract. Those reach 1.00 on "add"
+  and "reflect", these do not. And 0.90 was set close to what Stein networks reach on "add" (0.81 to 0.87) without subtracting.
+- **First round of further moves** (`--more`), checked on the known networks first (`results/procedure_known_more.json`), rules written before the run on seeds 0 to 2:
+  "add exact" and "reflect exact" compare with a neighbour of the moved number instead of the usual control, so that knowing the sizes roughly is not enough. "add twice" is (a + 2b, b).
+  "triple" is (3a, b), a step of no algorithm here.
+
+| Known networks | add exact | reflect exact | add twice | triple |
+|---|---|---|---|---|
+| three that subtract | 1.00 | 1.00 | 1.00 | 0.62 to 0.64 |
+| three that run Stein | 0.88 to 0.90 | 0.71 to 0.75 | 0.70 to 0.80 | 0.50 to 0.58 |
+
+- **A Stein network reaches 0.90 on "add exact", so 0.90 does not separate.** Rule for this round: subtraction is supported only if "add exact", "reflect exact" and "add twice" are all at
+  least 0.95 and "triple" is at most 0.70, in all three. "triple" above 0.70 means that the networks also merge pairs which no algorithm here merges, so closeness of states says less. Anything else:
+  not subtraction as in the known networks, described by its numbers and not named.
+- **Prediction:** not reached. "add exact" near 0.90, "reflect exact" and "add twice" near 0.80, "triple" between 0.60 and 0.70.
+- **Result** (`results/procedure_explore_more.json`):
+
+| | add exact | reflect exact | add twice | triple |
+|---|---|---|---|---|
+| seed 0 | 0.90 | 0.92 | 0.81 | 0.59 |
+| seed 1 | 0.93 | 0.97 | 0.81 | 0.59 |
+| seed 2 | 0.93 | 0.95 | 0.81 | 0.58 |
+
+- **The rule is not met in any of the three: this is not subtraction as in the known networks.** The prediction held, except that "reflect exact" is higher than expected and "triple" just below the range.
+- **What is measured:** in all three networks the states of (a, b), (a + b, b), (b - a, b) and, with odd b, (2a, b) are close, with nearly the same numbers in each network. It is not closeness of everything: "triple" is
+  at 0.59 and "residue" at 0.50. "reflect" is far above the Stein networks (0.90 to 0.96 against 0.63 to 0.73), "double" above the subtracting ones (0.85 to 0.87 against 0.63 to 0.71).
+- **A guess, not a finding:** a mixture of subtracting and halving, or a rule that holds for most pairs only. No program of that kind has been put through these moves yet, so it is not known
+  whether one would give these numbers. The swap, the only measurement that intervenes, still names nothing.
+- **Limits:** the 0.95 and 0.70 of this round were set after seeing the first run on these three networks. This is exploration. The other networks have not been opened, and the prediction for them is
+  not written yet. One round of further moves is left.
+
+### 1 January 2027, second and last round on seeds 0 to 2: programs that subtract and halve
+
+Written before any of these programs was put through the moves.
+
+- **Question:** does a program that both subtracts and halves give the numbers of seeds 0 to 2? No new moves; the eight of before.
+- **Programs** (`--programs`), at one and two steps per loop, numbers up to 1023:
+  "odd difference" (the odd part of x - y), "subtract then halve" (both in one step), "subtract or halve" (halve if a number is even, subtract if both are odd), "plus-minus" (of x + y and x - y the one
+  divisible by 4, divided by 4; else halve), "both at once" (the state carries subtraction and Stein side by side), "by pair" (half of the pairs subtract, the others run Stein), and subtraction
+  and Stein with strong noise, as a rule that holds only roughly. Plain remainder, subtraction and Stein are the comparison.
+- **Fit:** largest gap to the mean of the three networks over the eight moves. At most 0.05 is "compatible". With this many programs one may come close by luck, so **compatible is not a name.**
+- **Intervention:** the digit swap with the steps of the four new algorithms as further candidates, thresholds of the detector unchanged, on the six known networks first.
+- **A procedure is named for these networks only if one program is compatible and the swap names the same one in all three.** Otherwise the procedure stays unknown, and the confirmation on
+  the other twelve networks tests only the measured pattern.
+- **Prediction:** no program is compatible. The nearest is one that subtracts and halves. The swap names nothing.
+- **Result** (`results/procedure_programs.json`, `results/procedure_known_mixed.json`, `results/procedure_explore_mixed.json`):
+
+| | add | reflect | double | residue | add exact | reflect exact | add twice | triple | largest gap |
+|---|---|---|---|---|---|---|---|---|---|
+| mean of seeds 0 to 2 | 0.92 | 0.93 | 0.86 | 0.50 | 0.92 | 0.95 | 0.81 | 0.59 | |
+| both at once, two steps per loop | 0.85 | 0.99 | 0.73 | 0.50 | 0.87 | 0.98 | 0.97 | 0.61 | 0.155 |
+| both at once, one step | 0.97 | 0.98 | 0.96 | 0.50 | 0.94 | 0.98 | 0.97 | 0.65 | 0.156 |
+| remainder, one step | 0.97 | 0.77 | 0.69 | 0.48 | 0.99 | 0.77 | 0.96 | 0.60 | 0.181 |
+| subtraction, one step | 0.99 | 1.00 | 0.72 | 0.52 | 0.99 | 1.00 | 1.00 | 0.69 | 0.188 |
+
+- **No program is compatible** (0.05 was needed); the other programs are further away. Each of the three networks is within 0.04 of their mean. The swap with the new candidates still names all
+  six known networks rightly and nothing in seeds 0 to 2: the best candidate is the untouched input (0.55, 0.45) or one subtraction (0.45), below 0.50 or without the lead.
+- **The prediction held. The procedure stays unknown,** and the guess "a mixture of subtracting and halving" is not supported in any form tried. Programs that carry both operations come nearest, but not
+  near. The two rounds are used up; no further moves are added on these networks.
+
+### 1 January 2027, prediction for the twelve networks not opened yet
+
+- **Networks:** the 7 of "main" and the 5 of "loop16". Nothing of `scripts/procedure.py` has been run on them.
+- **The pattern** (`pattern` in the script). A network has it if all of these hold: "reflect exact" at least 0.85 (Stein networks: at most 0.75); "double" from 0.78 to 0.95 (subtracting: at most 0.71, Stein: 1.00);
+  "add twice" at most 0.90 (subtracting: 1.00); "triple" at most 0.70; "residue" at most 0.60; the swap with all candidates names nothing. None of the six known networks has it, seeds 0 to 2 do.
+  The limits were chosen with these nine networks in view.
+- **Confirmed** if at least 10 of the 12 have it. Then: networks trained on answers only with this recipe arrive at the same way of treating pairs, which is neither subtraction nor Stein as in the known
+  networks. It is a description, **not a name for the procedure**. With 9 or fewer: different networks do it differently, or the pattern belongs to seeds 0 to 2. "main" and "loop16" are also counted apart.
+- **Prediction:** confirmed; all 7 of "main", at least 3 of "loop16". Less sure of "loop16", because these networks always ran 16 loops in training.

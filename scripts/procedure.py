@@ -13,6 +13,8 @@ moves   Which pairs does the network treat as the same problem? Every algorithm 
         from (a, b). Score: how often is the state of the moved pair closer to the
         state of the original than the state of a control pair (c, b)? The control has the same b, the same GCD,
         length and power of two, and c is at least as close to a digit by digit. 0.5 means that nothing is merged.
+        Further moves (--more): "exact" puts a neighbour of the moved number in place of the control, so a network that
+        knows the sizes only roughly fails it. (3a, b) is a step of no algorithm.
 swap    The digit swap of the detector with one more candidate, Stein with all halvings at once, and at more loops.
 """
 import argparse
@@ -29,6 +31,7 @@ from euclid import algorithms as A  # noqa: E402
 from euclid.data import PairPool  # noqa: E402
 from euclid.detector import RULES, _hybrid  # noqa: E402
 from euclid.model import LoopedGCD, NetSystem, load  # noqa: E402
+from euclid.simulators import IterativeSim, MixtureSim  # noqa: E402
 
 LOOPS = (1, 2, 3, 4, 6, 8)
 
@@ -62,6 +65,7 @@ def route(system, a, b, T, seed=0):
 
 # ---------------------------------------------------------------- moves
 MOVES = ("add", "reflect", "double", "residue")
+MORE = ("add exact", "reflect exact", "add twice", "triple")  # first round of further moves, see PROTOCOL.md
 
 
 def moved(name, a, b, limit):
@@ -75,7 +79,23 @@ def moved(name, a, b, limit):
     if name == "residue":    # (a + 210, b) with the same GCD: nothing changes for a check of 2, 3, 5 and 7
         p = 210 if limit > 512 else 30
         return a + p, (a + p < limit) & (np.gcd(a + p, b) == np.gcd(a, b))
+    if name == "add twice":  # (a + 2b, b): two subtractions, or one remainder
+        return a + 2 * b, (a > b) & (a + 2 * b < limit)
+    if name == "triple":     # (3a, b), 3 does not divide b: same GCD, but no algorithm here undoes it in one step
+        return 3 * a, (b % 3 > 0) & (3 * a < limit)
     raise KeyError(name)
+
+
+def neighbour(a, b, m, rng, limit):
+    """c next to m, at most m/8 away, with gcd(c, b) = gcd(a, b) and the power of two of m. 0 where there is none."""
+    g, c, sign = np.gcd(a, b), np.zeros_like(a), rng.choice((-1, 1), len(a))
+    for k in range(1, 65):
+        for s in (sign, -sign):
+            x = m + s * k * g
+            ok = ((c == 0) & (x > 0) & (x < limit) & (8 * k * g <= m) & (x != a) & (np.gcd(x, b) == g)
+                  & ((x & -x) == (m & -m)))
+            c = np.where(ok, x, c)
+    return c
 
 
 def control(a, b, m, rng, tries=150):
@@ -91,15 +111,15 @@ def control(a, b, m, rng, tries=150):
     return c
 
 
-def moves(system, limit, n=3000, seed=0, loops=8, shifts=(-1, 0, 1, 2)):
+def moves(system, limit, n=3000, seed=0, loops=8, shifts=(-1, 0, 1, 2), names=MOVES):
     rng = np.random.default_rng(seed)
     al, out = PairPool(limit, "all"), {}
-    for name in MOVES:
+    for name in names:
         i = rng.permutation(len(al))[:6 * n]
         a, b = al.a[i], al.b[i]
-        m, ok = moved(name, a, b, limit)
+        m, ok = moved(name.removesuffix(" exact"), a, b, limit)
         a, b, m = a[ok], b[ok], m[ok]
-        c = control(a, b, m, rng)
+        c = neighbour(a, b, m, rng, limit) if name.endswith(" exact") else control(a, b, m, rng)
         k = np.flatnonzero(c)[:n]
         a, b, m, c = a[k], b[k], m[k], c[k]
         S, M, C = (system.run(v, b, loops + max(shifts), states=True)["states"] for v in (a, m, c))
@@ -136,7 +156,7 @@ def candidates(a, b):
     return out
 
 
-def swap(system, limit, T, loops=LOOPS, n=12000, draws=3000, seed=0):
+def swap(system, limit, T, loops=LOOPS, n=12000, draws=3000, seed=0, more=False):
     """`swap_test` of the detector with the candidates above: same cases, same score."""
     rng = np.random.default_rng(seed)
     al = PairPool(limit, "all")
@@ -165,6 +185,8 @@ def swap(system, limit, T, loops=LOOPS, n=12000, draws=3000, seed=0):
         return {"n": len(want), "hit": float((out == want).mean()), "chance": float((out == rng.permutation(want)).mean())}
 
     best, cand, out = {}, candidates(a, b), {}
+    if more:
+        cand.update(mixed_candidates(a, b))
     for (name, s), c in cand.items():
         for t in loops:
             r = attempt(c, t, 0, draws // 3)
@@ -174,6 +196,75 @@ def swap(system, limit, T, loops=LOOPS, n=12000, draws=3000, seed=0):
         r = attempt(cand[name, s], t, 1, draws)
         if r:
             out[name] = {"step": s, "loop": t, **r}
+    return out
+
+
+# ---------------------------------------------------------------- programs that subtract and halve
+MIXED = ("odd difference", "subtract then halve", "subtract or halve", "plus-minus")
+
+
+def mixed_step(name, s):
+    """(x, y, k) -> (x, y, k), x >= y, gcd(x, y) * 2**k stays. Stops at x = y."""
+    x, y, k = s
+    live, ex, ey = x != y, x % 2 == 0, y % 2 == 0
+    if name == "odd difference":
+        j = np.log2(np.minimum(x & -x, y & -y)).astype(np.int64)
+        u, v = np.maximum(odd(x), odd(y)), np.minimum(odd(x), odd(y))
+        nx, ny, j = np.where(u != v, odd(np.where(u != v, u - v, 1)), u), v, j
+    elif name == "subtract then halve":
+        d = np.where(live, x - y, x)
+        j = (d % 2 == 0) & ey
+        nx, ny = np.where(d % 2 == 0, d // 2, d), np.where(ey, y // 2, y)
+    elif name in ("subtract or halve", "plus-minus"):
+        j, both = ex & ey, ~ex & ~ey
+        d = x - y if name == "subtract or halve" else np.where((x + y) % 4 == 0, x + y, x - y) // 4
+        nx, ny = np.where(both, d, np.where(ex, x // 2, x)), np.where(ey, y // 2, y)
+    else:
+        raise KeyError(name)
+    nx, ny, nk = np.where(live, nx, x), np.where(live, ny, y), np.where(live, k + j, k)
+    return np.maximum(nx, ny), np.minimum(nx, ny), nk
+
+
+def mixed_candidates(a, b, n=8):
+    out = {}
+    for name in MIXED[1:]:  # the first one is among the usual candidates
+        s = A.init_state(a, b)
+        for i in range(1, n + 1):
+            s = mixed_step(name, s)
+            out[name, i] = (s[0] << s[2], s[1] << s[2], s[2], s[0] != s[1])
+    return out
+
+
+class MixedSim(IterativeSim):
+    def _loop(self, s):
+        for _ in range(self.speed):
+            s = mixed_step(self.name, s)
+        return s
+
+
+class BothSim:
+    """Two programs side by side in one state."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+
+    def run(self, a, b, T, states=False, truth=None):
+        r = [p.run(a, b, T, states, truth) for p in self.parts]
+        return {**r[0], "states": np.concatenate([x["states"] for x in r], -1) if states else None}
+
+
+def programs(width=10):
+    out = {}
+    for v in (1, 2):
+        kw = {"width": width, "speed": v}
+        for name in A.ITERATIVE:
+            out[f"{name} x{v}"] = IterativeSim(name, **kw)
+        for name in MIXED:
+            out[f"{name} x{v}"] = MixedSim(name, **kw)
+        out[f"both at once x{v}"] = BothSim(IterativeSim("subtractive", **kw), IterativeSim("stein", seed=1, **kw))
+        for name in ("subtractive", "stein"):
+            out[f"{name}, noisy x{v}"] = IterativeSim(name, noise=1.0, **kw)
+    out["by pair x1"] = MixtureSim("subtractive", "stein", width=width)
     return out
 
 
@@ -196,6 +287,13 @@ def reading(r):
             "over_chance": {d: round(v, 3) for d, v in over.items()}}
 
 
+def pattern(closer, named):
+    """What seeds 0 to 2 have in common, and no network shown Stein or subtraction has. Fixed in PROTOCOL.md."""
+    return {"reflect exact": closer["reflect exact"] >= 0.85, "double": 0.78 <= closer["double"] <= 0.95,
+            "add twice": closer["add twice"] <= 0.90, "triple": closer["triple"] <= 0.70,
+            "residue": closer["residue"] <= 0.60, "swap": named == "none"}
+
+
 def study(system, limit, T, seed=0):
     te = PairPool(limit, "test")
     i = np.random.default_rng(seed).permutation(len(te))[:8000]
@@ -215,13 +313,25 @@ def show(name, r):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("runs", nargs="+")
+    ap.add_argument("runs", nargs="*")
     ap.add_argument("--out", default="")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--more", action="store_true", help="only the further moves")
+    ap.add_argument("--programs", default="", help="'i/n': part i of n of the programs that subtract and halve, without networks")
+    ap.add_argument("--mixed", action="store_true", help="only the digit swap, with the steps of these programs")
+    ap.add_argument("--confirm", action="store_true", help="all moves, the swap with all candidates, and whether the pattern is there")
     ap.add_argument("--untrained", action="store_true", help="the same network with fresh weights: nothing may be found")
     o = ap.parse_args()
     torch.set_num_threads(o.threads)
     res = {}
+    if o.programs:
+        i, n = map(int, o.programs.split("/"))
+        for name, sim in list(programs().items())[i::n]:
+            r = {**moves(sim, 1024), **moves(sim, 1024, names=MORE)}
+            res[name] = {"moves": r}
+            print(name, {k: round(v["closer"], 2) for k, v in r.items()}, flush=True)
+            if o.out:
+                Path(o.out).write_text(json.dumps(res, indent=1))
     for run in o.runs:
         t0 = time.time()
         m, ex = load(Path(run) / "model.pt")
@@ -229,7 +339,24 @@ if __name__ == "__main__":
             torch.manual_seed(0)
             m = LoopedGCD(m.cfg).eval()
         name = f"{Path(run).parent.name}/{Path(run).name}" + (" untrained" if o.untrained else "")
-        res[name] = study(NetSystem(m), ex["train"]["limit"], ex["train"]["max_loops"])
-        show(f"{name} ({time.time() - t0:.0f}s)", res[name])
+        if o.confirm:
+            net, limit = NetSystem(m), ex["train"]["limit"]
+            mv = {**moves(net, limit), **moves(net, limit, names=MORE)}
+            sw = swap(net, limit, ex["train"]["max_loops"], more=True)
+            named = reading({"swap": sw, "moves": {}, "route": {}})["swap"]
+            p = pattern({k: v["closer"] for k, v in mv.items()}, named)
+            res[name] = {"moves": mv, "swap": sw, "named": named, "pattern": p, "has_it": all(p.values())}
+            print(name, "HAS THE PATTERN" if all(p.values()) else f"no: {[k for k, v in p.items() if not v]}", named,
+                  {k: round(v["closer"], 2) for k, v in mv.items()}, flush=True)
+        elif o.mixed:
+            r = {"swap": swap(NetSystem(m), ex["train"]["limit"], ex["train"]["max_loops"], more=True), "moves": {}, "route": {}}
+            res[name] = {"swap": r["swap"], "named": reading(r)["swap"]}
+            print(name, res[name]["named"], {k: (round(v["hit"], 2), round(v["chance"], 2), v["loop"], v["step"]) for k, v in r["swap"].items()}, flush=True)
+        elif o.more:
+            res[name] = {"moves": moves(NetSystem(m), ex["train"]["limit"], names=MORE)}
+            print(name, {n: (round(v["closer"], 2), v["loop"], v["extra_loops"], v["n"]) for n, v in res[name]["moves"].items()}, flush=True)
+        else:
+            res[name] = study(NetSystem(m), ex["train"]["limit"], ex["train"]["max_loops"])
+            show(f"{name} ({time.time() - t0:.0f}s)", res[name])
         if o.out:
             Path(o.out).write_text(json.dumps(res, indent=1))

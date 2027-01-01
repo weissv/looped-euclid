@@ -1,4 +1,5 @@
 """scripts/procedure.py must recognise what it is meant to find, in programs and in trained networks, and nothing else."""
+import json
 import sys
 from pathlib import Path
 
@@ -51,6 +52,46 @@ def test_moves_of_networks_shown_the_steps(run, limit, want):
     torch.manual_seed(0)
     found, scores = steps(NetSystem(LoopedGCD(m.cfg).eval()), limit)
     assert found == set() and max(scores.values()) < P.TRACE, scores
+
+
+@pytest.mark.parametrize("run,subtracts", [("feasibility/stein_b2_s0", False), ("feasibility/subtractive_plus_answer_b2_s0", True)])
+def test_further_moves(run, subtracts):
+    m, _ = load(ROOT / "results" / run / "model.pt")
+    v = {n: x["closer"] for n, x in P.moves(NetSystem(m), 256, n=1000, names=P.MORE).items()}
+    assert (min(v["add exact"], v["reflect exact"], v["add twice"]) >= 0.95) == subtracts and v["triple"] <= 0.70, v
+
+
+def test_neighbours_are_fair():
+    rng = np.random.default_rng(2)
+    a, b = rng.integers(1, 512, (2, 3000))
+    m = a + b
+    c = P.neighbour(a, b, m, rng, 1024)
+    k = c > 0
+    assert k.mean() > 0.3 and (np.gcd(c, b) == np.gcd(a, b))[k].all() and ((c != a) & (c != m))[k].all()
+    assert (8 * abs(c - m) <= m)[k].all() and ((c & -c) == (m & -m))[k].all()
+
+
+def test_programs_that_subtract_and_halve_are_right():
+    rng = np.random.default_rng(3)
+    a, b = rng.integers(1, 1024, (2, 5000))
+    for name in P.MIXED:
+        s = P.A.init_state(a, b)
+        for _ in range(40):
+            s = P.mixed_step(name, s)
+            assert (np.gcd(s[0], s[1]) << s[2] == np.gcd(a, b)).all() and (s[1] > 0).all(), name
+        assert (s[0] << s[2] == np.gcd(a, b)).all(), name
+    for key, (u, v, _, live) in P.mixed_candidates(a, b).items():
+        assert (np.gcd(u, v) == np.gcd(a, b))[live].all(), key
+
+
+def test_pattern_separates_the_networks_it_was_made_on():
+    read = lambda n: json.loads((ROOT / "results" / f"procedure_{n}.json").read_text())
+    for kind, want in (("known", False), ("explore", True)):
+        one, two, sw = read(kind), read(f"{kind}_more"), read(f"{kind}_mixed")
+        for n in sw:
+            closer = {k: v["closer"] for k, v in {**one[n]["moves"], **two[n]["moves"]}.items()}
+            assert all(P.pattern(closer, sw[n]["named"]).values()) == want, n
+            assert not want or P.pattern(closer, sw[n]["named"])["swap"]
 
 
 def test_route_and_candidates():
