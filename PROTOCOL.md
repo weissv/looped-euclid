@@ -380,3 +380,13 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
 - **Prediction:** 0 or 1 of 5 pass, and the gap is smaller than in "untied" (10 to 13 points). Confidence is moderate.
 - **The other missing case, "big"** (shared weights, width 256, 1,578,922 parameters), takes about 7.6 hours per network on the Mac. It is not scheduled.
   Its prediction would be written before its run.
+
+### 1 January 2027, after the stage "small"
+
+- **0 of 5 pass, the prediction holds.** Test pairs 68.7 to 74.3%, unseen GCDs 1.1 to 1.4%. The gap between training and test pairs is -0.4 to +2.8 points, against
+  10 to 13 in "untied". See `results/SMALL.md`.
+- **Reading by the rules:** a small size alone is not enough, a lack of width is not excluded.
+- **The second part matters.** The networks reach only 70 to 77% on their own training pairs. They do not fit the task at all, so this stage says little about what sharing
+  does for generalisation.
+- **A cheaper control than "big", not scheduled:** a looped network of width 16, about 6,700 parameters. If it learns, a lack of width is excluded. Its rules and prediction
+  would be written before its run.

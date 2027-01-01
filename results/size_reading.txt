@@ -1,0 +1,19 @@
+own weights, 1.59 M: 0 of 5 pass
+  untied_b2_s0              test=0.736  unseen=0.135  train=0.851  balanced=0.468  train-test=+0.115
+  untied_b2_s1              test=0.722  unseen=0.108  train=0.826  balanced=0.433  train-test=+0.104
+  untied_b2_s2              test=0.768  unseen=0.159  train=0.886  balanced=0.515  train-test=+0.118
+  untied_b2_s3              test=0.731  unseen=0.115  train=0.863  balanced=0.463  train-test=+0.132
+  untied_b2_s4              test=0.743  unseen=0.127  train=0.854  balanced=0.462  train-test=+0.111
+shared weights, 0.10 M: 5 of 5 pass
+  loop16_b2_s0              test=0.990  unseen=0.972  train=0.988  balanced=0.995  train-test=-0.002
+  loop16_b2_s1              test=0.990  unseen=0.978  train=0.988  balanced=0.997  train-test=-0.002
+  loop16_b2_s2              test=0.990  unseen=0.972  train=0.987  balanced=0.999  train-test=-0.003
+  loop16_b2_s3              test=0.991  unseen=0.973  train=0.988  balanced=0.997  train-test=-0.003
+  loop16_b2_s4              test=0.992  unseen=0.966  train=0.990  balanced=0.997  train-test=-0.002
+own weights, 0.10 M: 0 of 5 pass
+  untied_small_b2_s0        test=0.743  unseen=0.011  train=0.771  balanced=0.299  train-test=+0.028
+  untied_small_b2_s1        test=0.700  unseen=0.014  train=0.714  balanced=0.243  train-test=+0.014
+  untied_small_b2_s2        test=0.709  unseen=0.013  train=0.734  balanced=0.255  train-test=+0.025
+  untied_small_b2_s3        test=0.687  unseen=0.011  train=0.698  balanced=0.223  train-test=+0.011
+  untied_small_b2_s4        test=0.714  unseen=0.013  train=0.710  balanced=0.255  train-test=-0.004
+reading: a small size alone is not enough, a lack of width is not excluded

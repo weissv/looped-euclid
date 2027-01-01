@@ -1,0 +1,6 @@
+run,shown,verdict,accuracy,balanced,list_2_3,balanced_list_2_3,unseen_gcd,gcd_11,gcd_13,gcd_19,rho_remainder,rho_subtractive,rho_stein
+untied_small_b2_s0,answer,not learned,0.7425,0.299,0.927,0.462,0.013,0.01,0.011,0.017,0.1,-0.06,0.02
+untied_small_b2_s1,answer,not learned,0.6995,0.243,0.927,0.462,0.015,0.015,0.008,0.022,0.08,-0.06,-0.01
+untied_small_b2_s2,answer,not learned,0.7087,0.255,0.927,0.462,0.014,0.01,0.01,0.024,0.08,-0.05,-0.01
+untied_small_b2_s3,answer,not learned,0.687,0.223,0.927,0.462,0.011,0.009,0.008,0.013,0.08,-0.06,-0.02
+untied_small_b2_s4,answer,not learned,0.7137,0.255,0.927,0.462,0.012,0.008,0.01,0.016,0.07,-0.04,-0.02

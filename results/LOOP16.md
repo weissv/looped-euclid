@@ -44,3 +44,5 @@ Against "untied" the difference is 5 of 5 to 0 of 5 (Fisher p = 0.008, two-sided
   the divisor list {2, 3, 5, 7} alone gives 86%, so this is not evidence of a general procedure.
 - **Too many loops can hurt:** with 64 loops seed 4 falls to 36% on 1024 to 2047, the others stay at 81 to 97%.
 - In 4 of 5 networks the digit swap test finds the original numbers in the state. In the ten networks with random loops it found nothing.
+
+Later: the small network without sharing has been run, see `SMALL.md`.
