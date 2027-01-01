@@ -55,8 +55,11 @@ import euclid.train as t
 marks = []
 real = t.lr_at
 def tick(step, c):
-    marks.append(time.time())
+    if step != tick.last:  # asked once per parameter group, so several times per step
+        marks.append(time.time())
+        tick.last = step
     return real(step, c)
+tick.last = -1
 t.lr_at = tick
 c = TrainConfig(**json.loads({cfg!r}))
 t.train(c, lambda s: None)
@@ -151,7 +154,7 @@ def main():
     print(f"stage {q.stage}: {len(todo)} runs to go. Measuring this machine...", flush=True)
     hours, slots, ms = choose(work, q.bench_seconds, stages()[q.stage][todo[0]])
     print(f"\nchosen: {len(slots)} at a time, about {hours:.1f} h for this stage"
-          " (lower bound: a hot machine took about twice as long)\n", flush=True)
+          " (evaluations and a hot machine come on top)\n", flush=True)
     if q.bench_only:
         return
     root.mkdir(parents=True, exist_ok=True)

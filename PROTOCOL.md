@@ -95,7 +95,7 @@ Limits known in advance:
 | loop16 | 5 seeds | weight sharing, but always 16 loops, as in untied |
 | small | 5 seeds | no weight sharing, but as few parameters as the looped network |
 | narrow | 5 seeds | as small, but with shared weights: is width 16 enough at all? |
-| big | 5 seeds, not scheduled | weight sharing with as many parameters as untied |
+| big | 5 seeds | weight sharing with as many parameters as untied |
 | strict | 3 seeds + 2 controls | multiples of 11, 13 and 19 withheld too, see the log |
 | strict_more | 7 seeds | the same split, seeds 0 to 2 and 6 to 9 |
 | base | 2 x 5 | bases 3 and 10 |
@@ -425,3 +425,32 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
 - **The rule was worded too strongly.** "narrow" also has 16 times fewer parameters than "small", so its failure does not prove that width is the reason. It only fails to show that
   width 16 is enough.
 - **What stands:** "untied" against "loop16", same width, depth and loss, 0 of 5 against 5 of 5. Whether sharing helps through fewer parameters is open. The case left is "big".
+
+### 1 January 2027, before the stage "big"
+
+- **Why:** sharing the weights also makes the network 16 times smaller, and a smaller network memorises less. "small" and "narrow" could not separate the two, because nothing is
+  learned at width 16. This stage goes the other way and makes the looped network as large as "untied".
+- **What:** the network of "loop16" with width 256 instead of 64: shared weights, always 16 loops, 1,578,922 parameters against 1,590,466 of "untied". Seeds 0 to 4, the usual split,
+  50,000 steps, nothing else changed. Trained on the Mac. The number is fixed: no seed is added, dropped or trained longer after the results are seen, and the result is
+  read only when all five are finished.
+- **A network passes** as in "loop16": at least 95% on test pairs and at least 80% on unseen GCDs (mean of the last three evaluations in the log).
+- **A network that does not pass memorises** if it is right on at least 95% of its training pairs, or better on them than on test pairs by at least 5 points ("untied": 10 to
+  13 points). The reading is in `scripts/big_reading.py`, also written before the run.
+
+| Networks that pass | Of the others | Reading |
+|---|---|---|
+| 4 or 5 of 5 | | 1.58 million parameters do not stop a looped network. The number of parameters alone does not explain the failure of "untied" |
+| 2 or 3 of 5 | | open |
+| 0 or 1 of 5 | at least 4 memorise | a large looped network fails as "untied" does. Sharing helps in small networks only, and the claim has to say so |
+| 0 or 1 of 5 | at most 1 memorises | this recipe does not suit width 256. The question of size stays open |
+| 0 or 1 of 5 | 2 or 3 memorise | open |
+
+- **What it cannot show:** the widths differ, 256 against 64. A success would leave one way out: that width, not sharing, makes the difference. Against it speaks that "loop16" learns
+  at width 64. It would not show why sharing helps either.
+- **Weak point:** the learning rate was chosen for width 64 and is not tuned here. A failure is therefore weaker evidence than a success.
+- **Prediction:** at least 4 of 5 pass. Confidence is moderate to low, because of the learning rate.
+- **Time:** about 7.5 hours per network on the Mac. The stage may be stopped and continued from the last checkpoint.
+- **A trial** of 1,000 steps with seed 99, which is not in the series, ran while this was written. Training is stable, the loss falls from 0.49 to 0.22. At the end 67% on new pairs and
+  0.6% on unseen GCDs, about where "loop16" and "untied" were at that step. The rules and the prediction were not changed after it.
+- **An error found in `scripts/parallel.py`:** the speed measurement counted every step twice, so the promised times were half of the real ones. Training and results are not
+  affected, nor is the choice of how many networks run at once.

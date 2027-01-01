@@ -66,6 +66,7 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Is it just the size? Not answered yet.** Networks without sharing, cut to the size of the looped one (0.10 million parameters, width 16), did not learn the task, 0 of
   5. But looped networks of the same width did not learn it either, 0 of 5, so this comparison says nothing about sharing. What stands is the comparison at width 64: with
   shared weights 5 of 5, without 0 of 5. See [results/SMALL.md](results/SMALL.md) and [results/NARROW.md](results/NARROW.md).
+- Next: five looped networks as large as the ones without sharing, 1.58 million parameters, to see whether size is what stops them.
 
 ## Run it
 

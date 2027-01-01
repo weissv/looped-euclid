@@ -39,7 +39,7 @@ Measured as in `SMALL.md`. The divisor list {2, 3} alone gives 92.7% on test pai
 
 "untied" and "loop16" have the same width, depth and loss and differ only in sharing. That comparison stands. Open is how sharing helps: through fewer parameters, or through
 using the same step again. The remaining case of the table is "big": shared weights with 1.58 million parameters, width 256. If it learns, a large number of parameters is not
-what stops "untied". It has not been run.
+what stops "untied". It is prepared, see `PROTOCOL.md`.
 
 ## Descriptive, not part of the rules
 
