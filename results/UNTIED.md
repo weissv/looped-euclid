@@ -43,4 +43,4 @@ title of the work stays, and the main series is next.
 Two controls would separate the reasons: a looped network with the loss always after loop 16, which
 differs from this one only in sharing, and a network without sharing with about 0.10 million parameters.
 
-Later: both controls have been run, see `LOOP16.md` and `SMALL.md`.
+Later: both controls have been run, see `LOOP16.md` and `SMALL.md`. The second cannot answer the question, see `NARROW.md`.

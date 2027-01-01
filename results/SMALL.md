@@ -1,5 +1,8 @@
 # Small networks without weight sharing, 1 January 2027
 
+**Correction, later the same day:** looped networks of the same width do not learn the task either, see `NARROW.md`. So this stage says nothing about sharing, and the second
+point under "What can be said" is withdrawn. Apart from the pointer to `NARROW.md`, the text below is unchanged.
+
 Is a small size enough, or does sharing the weights matter? Looped networks have shared weights and are also 16 times smaller than "untied".
 Here the network of "untied" is cut to the size of the looped one: 32 layers with their own weights, width 16 instead of 64. The loss is always taken
 after layer 32. Seeds 0 to 4, usual split, 50,000 steps, 41 to 57 minutes per network on an Apple M5 Pro GPU, two at a time, code of commit 8489205. The rules
@@ -42,7 +45,7 @@ The second half of the prediction holds too: the gap between training and test p
 
 A **looped network of width 16** (always 16 loops, about 6,700 parameters). If it learns, width 16 is enough and the failure here is not
 a lack of width. If it fails as well, this stage says nothing about sharing. The other missing case, shared weights with 1.58 million parameters
-("big"), asks whether sharing still works in a large network. The first is prepared as the stage "narrow", see `PROTOCOL.md`.
+("big"), asks whether sharing still works in a large network. The first was run as the stage "narrow", see `NARROW.md`.
 
 ## Descriptive, not part of the rules
 

@@ -1,0 +1,20 @@
+own weights, width 16, 0.10 M: 0 of 5 pass
+  untied_small_b2_s0        test=0.743  unseen=0.011  train=0.771  balanced=0.299  train-test=+0.028
+  untied_small_b2_s1        test=0.700  unseen=0.014  train=0.714  balanced=0.243  train-test=+0.014
+  untied_small_b2_s2        test=0.709  unseen=0.013  train=0.734  balanced=0.255  train-test=+0.025
+  untied_small_b2_s3        test=0.687  unseen=0.011  train=0.698  balanced=0.223  train-test=+0.011
+  untied_small_b2_s4        test=0.714  unseen=0.013  train=0.710  balanced=0.255  train-test=-0.004
+shared weights, width 64, 0.10 M: 5 of 5 pass
+  loop16_b2_s0              test=0.990  unseen=0.972  train=0.988  balanced=0.995  train-test=-0.002
+  loop16_b2_s1              test=0.990  unseen=0.978  train=0.988  balanced=0.997  train-test=-0.002
+  loop16_b2_s2              test=0.990  unseen=0.972  train=0.987  balanced=0.999  train-test=-0.003
+  loop16_b2_s3              test=0.991  unseen=0.973  train=0.988  balanced=0.997  train-test=-0.003
+  loop16_b2_s4              test=0.992  unseen=0.966  train=0.990  balanced=0.997  train-test=-0.002
+shared weights, width 16, 0.007 M: 0 of 5 pass
+  loop16_narrow_b2_s0       test=0.706  unseen=0.007  train=0.710  balanced=0.216  train-test=+0.004
+  loop16_narrow_b2_s1       test=0.654  unseen=0.003  train=0.665  balanced=0.206  train-test=+0.011
+  loop16_narrow_b2_s2       test=0.700  unseen=0.012  train=0.708  balanced=0.211  train-test=+0.009
+  loop16_narrow_b2_s3       test=0.700  unseen=0.004  train=0.703  balanced=0.209  train-test=+0.003
+  loop16_narrow_b2_s4       test=0.718  unseen=0.024  train=0.721  balanced=0.235  train-test=+0.003
+reading: width 16 is too narrow for this recipe, small says nothing about sharing
+partial sign that sharing helps at width 16: no

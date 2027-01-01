@@ -60,7 +60,7 @@ uses it. Seed 5 learned late: it passed 50% on unseen GCDs near step 29,000, the
 - **What the procedure is.** "Form differences, remove factors of two, accept a small odd result too early" agrees with the error
   pattern, but other procedures may agree with it as well. It needs a test that could refute it.
 - **That unseen GCDs are solved without checking primes.** Multiples of 11, 13 and 19 were in training. The stage "strict" tests this.
-- **That sharing weights is the cause.** The control for the loop has not been run.
+- **That sharing weights is the cause.** The controls came later, see `LOOP16.md` and `NARROW.md`.
 
 Data: `main/`, `main_summary.csv`, `probes_main.json`, `shared_order_main.json`. The reports were recomputed after the series with the
 corrected width for larger numbers; every other value is identical to the original report.

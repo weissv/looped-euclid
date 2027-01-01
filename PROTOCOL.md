@@ -415,3 +415,13 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
 - **Prediction:** at most 1 of 5 passes, because 16 numbers per digit are little room for two inputs and the intermediate state. The partial sign appears. Confidence is low for
   both.
 - **Seen before writing this:** a trial of 600 steps with seed 0, only to check that the code runs (41% on new pairs, close to 0% on unseen GCDs).
+
+### 1 January 2027, after the stage "narrow"
+
+- **0 of 5 pass, the prediction holds.** Test pairs 65.4 to 71.8%, unseen GCDs 0.3 to 2.4%. See `results/NARROW.md`.
+- **The partial sign does not appear, that prediction failed.** At width 16 sharing brings no advantage on unseen GCDs.
+- **Reading by the rules:** width 16 is too narrow for this recipe, and "small" says nothing about sharing. The conclusion in `results/SMALL.md` that the looped network does not win
+  merely because it is small is withdrawn.
+- **The rule was worded too strongly.** "narrow" also has 16 times fewer parameters than "small", so its failure does not prove that width is the reason. It only fails to show that
+  width 16 is enough.
+- **What stands:** "untied" against "loop16", same width, depth and loss, 0 of 5 against 5 of 5. Whether sharing helps through fewer parameters is open. The case left is "big".

@@ -63,10 +63,9 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Control for the loop:** with the loss always after loop 16, as in the networks without sharing, all five looped networks still reach 99% on
   new pairs and 97 to 98% on unseen GCDs. So the random number of loops is not the reason. Sharing the weights also makes the network
   16 times smaller, so size had to be checked separately, see the next point. See [results/LOOP16.md](results/LOOP16.md).
-- **Small networks without sharing:** cut to the size of the looped one, 0.10 million parameters, none of five learned the task. So a small size alone is
-  not enough. But they are four times narrower and do not even fit their training pairs (70 to 77%), so this does not prove that sharing
-  is the cause. See [results/SMALL.md](results/SMALL.md).
-- Next: five looped networks of the same small width, to see whether that width is enough at all.
+- **Is it just the size? Not answered yet.** Networks without sharing, cut to the size of the looped one (0.10 million parameters, width 16), did not learn the task, 0 of
+  5. But looped networks of the same width did not learn it either, 0 of 5, so this comparison says nothing about sharing. What stands is the comparison at width 64: with
+  shared weights 5 of 5, without 0 of 5. See [results/SMALL.md](results/SMALL.md) and [results/NARROW.md](results/NARROW.md).
 
 ## Run it
 

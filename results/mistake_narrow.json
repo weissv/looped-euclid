@@ -1,0 +1,102 @@
+{
+ "narrow/loop16_narrow_b2_s0": {
+  "6, 12, 24": [
+   0.094,
+   117
+  ],
+  "3, 96, 192": [
+   0.0625,
+   128
+  ],
+  "other multiples of 3": [
+   0.0301,
+   7736
+  ],
+  "not a multiple of 3": [
+   0.0353,
+   23913
+  ],
+  "wrong, all pairs with GCD 1": 0.1631,
+  "shown": false
+ },
+ "narrow/loop16_narrow_b2_s1": {
+  "6, 12, 24": [
+   0.0342,
+   117
+  ],
+  "3, 96, 192": [
+   0.2031,
+   128
+  ],
+  "other multiples of 3": [
+   0.0527,
+   7736
+  ],
+  "not a multiple of 3": [
+   0.0578,
+   23913
+  ],
+  "wrong, all pairs with GCD 1": 0.2204,
+  "shown": false
+ },
+ "narrow/loop16_narrow_b2_s2": {
+  "6, 12, 24": [
+   0.0085,
+   117
+  ],
+  "3, 96, 192": [
+   0.1406,
+   128
+  ],
+  "other multiples of 3": [
+   0.0385,
+   7736
+  ],
+  "not a multiple of 3": [
+   0.0365,
+   23913
+  ],
+  "wrong, all pairs with GCD 1": 0.1675,
+  "shown": false
+ },
+ "narrow/loop16_narrow_b2_s3": {
+  "6, 12, 24": [
+   0.0085,
+   117
+  ],
+  "3, 96, 192": [
+   0.0938,
+   128
+  ],
+  "other multiples of 3": [
+   0.0358,
+   7736
+  ],
+  "not a multiple of 3": [
+   0.0396,
+   23913
+  ],
+  "wrong, all pairs with GCD 1": 0.1763,
+  "shown": false
+ },
+ "narrow/loop16_narrow_b2_s4": {
+  "6, 12, 24": [
+   0.1538,
+   117
+  ],
+  "3, 96, 192": [
+   0.0547,
+   128
+  ],
+  "other multiples of 3": [
+   0.0344,
+   7736
+  ],
+  "not a multiple of 3": [
+   0.0351,
+   23913
+  ],
+  "wrong, all pairs with GCD 1": 0.1399,
+  "shown": false
+ }
+}

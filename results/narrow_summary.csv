@@ -1,0 +1,6 @@
+run,shown,verdict,accuracy,balanced,list_2_3,balanced_list_2_3,unseen_gcd,gcd_11,gcd_13,gcd_19,rho_remainder,rho_subtractive,rho_stein,swap_remainder,swap_subtractive,swap_stein,swap_centered,swap_shift,swap_input,bigger_1x,bigger_4x
+loop16_narrow_b2_s0,answer,not learned,0.7057,0.216,0.927,0.462,0.001,0.001,0.002,0.001,0.04,-0.02,0.0,0.26,0.3,0.28,0.32,0.29,0.32,0.331,0.335
+loop16_narrow_b2_s1,answer,not learned,0.6538,0.206,0.927,0.462,0.005,0.004,0.004,0.009,0.07,-0.07,-0.02,0.22,0.26,0.25,0.25,0.24,0.27,0.296,0.179
+loop16_narrow_b2_s2,answer,not learned,0.6995,0.211,0.927,0.462,0.014,0.013,0.013,0.018,0.07,-0.07,-0.02,0.26,0.28,0.26,0.31,0.27,0.29,0.339,0.241
+loop16_narrow_b2_s3,answer,not learned,0.6997,0.209,0.927,0.462,0.002,0.003,0.002,0.002,0.09,-0.07,0.02,0.25,0.23,0.31,0.3,0.27,0.3,0.308,0.344
+loop16_narrow_b2_s4,answer,not learned,0.7182,0.235,0.927,0.462,0.001,0.001,0.001,0.002,0.09,-0.11,-0.02,0.29,0.36,0.3,0.34,0.3,0.35,0.37,0.372
