@@ -94,6 +94,7 @@ Limits known in advance:
 | untied | 5 seeds | same depth, no weight sharing |
 | loop16 | 5 seeds | weight sharing, but always 16 loops, as in untied |
 | small | 5 seeds | no weight sharing, but as few parameters as the looped network |
+| narrow | 5 seeds | as small, but with shared weights: is width 16 enough at all? |
 | big | 5 seeds, not scheduled | weight sharing with as many parameters as untied |
 | strict | 3 seeds + 2 controls | multiples of 11, 13 and 19 withheld too, see the log |
 | strict_more | 7 seeds | the same split, seeds 0 to 2 and 6 to 9 |
@@ -390,3 +391,27 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
   does for generalisation.
 - **A cheaper control than "big", not scheduled:** a looped network of width 16, about 6,700 parameters. If it learns, a lack of width is excluded. Its rules and prediction
   would be written before its run.
+
+### 1 January 2027, before the stage "narrow"
+
+- **Why:** the small networks without sharing did not even fit their training pairs. Width 16 may simply be too narrow. Then "small" says nothing about sharing.
+- **What:** the network of "small" with shared weights: width 16, always 16 loops, 6,682 parameters. Width, depth, loss, split and number of steps are those of
+  "small", only sharing differs. Seeds 0 to 4, trained on the Mac. The number is fixed: no seed is added, dropped or trained longer after the results are seen.
+- **A network passes** as in "loop16" and "small": at least 95% on test pairs and at least 80% on unseen GCDs (mean of the last three evaluations in the log).
+  The reading is in `scripts/narrow_reading.py`, also written before the run.
+
+| Networks that pass | Reading |
+|---|---|
+| 4 or 5 of 5 | width 16 is enough with shared weights. A lack of width does not explain the failure of "small" |
+| 1 to 3 of 5 | width 16 can be enough, the comparison with "small" stays open |
+| 0 of 5 | width 16 is too narrow for this recipe. "small" says nothing about sharing |
+
+- **Why a success would count:** a network without sharing can copy one block into all its layers, so "small" can express everything that "narrow" can. If "narrow"
+  learns and "small" does not, the difference lies in training, not in what the network can express.
+- **If fewer than 4 pass, a partial sign:** sharing helps at width 16 if the lowest unseen GCD accuracy in "narrow" is at least 10 points above the highest in "small"
+  (1.4%). This does not replace the reading above.
+- **What it cannot show:** the learning rate was chosen for the looped network, so a success holds for this recipe only. It also does not show that sharing helps in a
+  large network, which is the case "big".
+- **Prediction:** at most 1 of 5 passes, because 16 numbers per digit are little room for two inputs and the intermediate state. The partial sign appears. Confidence is low for
+  both.
+- **Seen before writing this:** a trial of 600 steps with seed 0, only to check that the code runs (41% on new pairs, close to 0% on unseen GCDs).

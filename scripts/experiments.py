@@ -43,6 +43,8 @@ def stages():
         # Sharing or size? With "untied" (own weights, 1.59 M) and "loop16" (shared, 0.10 M) these two fill the table:
         # own weights with 0.10 M parameters, and shared weights with 1.58 M. The width has to change for that.
         "small": {f"untied_small_b2_s{i}": dict(seed=i, tied=0, min_loops=16, d=16) for i in range(5)},
+        # Is width 16 simply too narrow? "small" with shared weights: the same width, depth and loss, only sharing differs.
+        "narrow": {f"loop16_narrow_b2_s{i}": dict(seed=i, min_loops=16, d=16) for i in range(5)},
         "big": {f"loop16_big_b2_s{i}": dict(seed=i, min_loops=16, d=256) for i in range(5)},
         # The multiples of 11, 13 and 19 are withheld too. Same seeds as in "main", for a paired comparison.
         # Controls. Stein: the split is learnable at all. Subtraction with a separate answer: can an answer

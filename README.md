@@ -66,6 +66,7 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Small networks without sharing:** cut to the size of the looped one, 0.10 million parameters, none of five learned the task. So a small size alone is
   not enough. But they are four times narrower and do not even fit their training pairs (70 to 77%), so this does not prove that sharing
   is the cause. See [results/SMALL.md](results/SMALL.md).
+- Next: five looped networks of the same small width, to see whether that width is enough at all.
 
 ## Run it
 

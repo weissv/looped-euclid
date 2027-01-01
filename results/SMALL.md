@@ -42,7 +42,7 @@ The second half of the prediction holds too: the gap between training and test p
 
 A **looped network of width 16** (always 16 loops, about 6,700 parameters). If it learns, width 16 is enough and the failure here is not
 a lack of width. If it fails as well, this stage says nothing about sharing. The other missing case, shared weights with 1.58 million parameters
-("big"), asks whether sharing still works in a large network. Neither has been run.
+("big"), asks whether sharing still works in a large network. The first is prepared as the stage "narrow", see `PROTOCOL.md`.
 
 ## Descriptive, not part of the rules
 
