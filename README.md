@@ -99,6 +99,7 @@ bash scripts/mac.sh                # environment, tests, commit and push, first 
 | `scripts/parallel.py`, `mac.sh` | train on the whole machine, resumable |
 | `scripts/modal_run.py` | the same runs on rented GPUs |
 | `scripts/probes.py` | wider canvas, replaced input, the error pattern |
+| `scripts/procedure.py` | which pairs a network treats as the same problem, and which way its early answers go |
 | `scripts/one_step.py` | how deep a block must be to hold one step of each algorithm |
 | `docs/related_work.md` | what has been done before, and what we may not claim |
 

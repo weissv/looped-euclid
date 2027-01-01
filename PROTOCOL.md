@@ -454,3 +454,39 @@ Numbers: `results/probes_recipe1.json`, from `scripts/probes.py`.
   0.6% on unseen GCDs, about where "loop16" and "untied" were at that step. The rules and the prediction were not changed after it.
 - **An error found in `scripts/parallel.py`:** the speed measurement counted every step twice, so the promised times were half of the real ones. Training and results are not
   affected, nor is the choice of how many networks run at once.
+
+### 1 January 2027, while the stage "big" is training: how do the networks do it?
+
+- **Why:** the detector names no algorithm in any network that learned from answers only. It can only name what it knows. The controls since then asked what the loop is good for, not what
+  the networks do. This is the main question, and it needs no new training.
+- **What:** `scripts/procedure.py`, three measurements on finished networks.
+  1. **Moves.** Which pairs does the network treat as the same problem? Single moves instead of whole algorithms: add (a + b, b), reflect (b - a, b), double (2a, b) with odd b, residue
+     (a + 210, b) with the same GCD. Score: how often the state of the moved pair is closer to the original than that of a control pair, which has the same b, GCD, length and power of two and
+     is at least as close digit by digit. 0.5 is nothing. **From 0.90 the move is a step of the network, from 0.60 it leaves a trace.**
+  2. **Route.** Answers given before the right one: multiples of the GCD (numbers are reduced) or divisors of it (factors are collected)? Named if one leads the other by 20 points, both
+     counted over chance.
+  3. **Digit swap** of the detector, thresholds unchanged, at more loops and with one more candidate: Stein with all halvings at once.
+- **Checked where the answer is known**, `results/procedure_known.json`. The thresholds were set after seeing these. Three networks shown Stein: only "double" is a step (1.00). Three shown
+  subtraction: exactly "add" and "reflect" (1.00 each). The swap names all six. The same network with fresh weights: no move above 0.50. Programs that only store the input, show the answer late or
+  check a list: no step. A program that keeps residues: only "residue". In the six networks other moves reach up to 0.87, so **a trace is weak evidence and is never called a step.** The
+  route is weaker: "multiples" for Stein, but "unclear" for subtraction with a separate answer.
+- **Tried and dropped:** exchanging a fitted part of the state that should hold one of the two numbers. It found Stein in one network that runs it (30 to 84% of answers as predicted, 1 to 8% for
+  other candidates), but nothing in the larger one or in the subtraction network (3% at most). A test that misses known cases would say nothing about unknown ones.
+- **Order.** Exploration: seeds 0 to 2 of "recipe1" only. Further moves may be added there, each checked on the six known networks first, in at most two rounds. What is found is written here as
+  a prediction **before** the other networks are opened. Confirmation: the 7 networks of "main" and the 5 of "loop16", all reported. Confirmed means at least 10 of 12. The four networks
+  that learned in "strict" and those of "big" are reported apart.
+
+| Seeds 0 to 2 agree on | Reading |
+|---|---|
+| "add" or "reflect" is a step | the networks subtract |
+| "double" is a step | they remove factors of two one by one |
+| "residue" is a step | they check small primes separately |
+| traces only, or nothing | the procedure stays unknown. What is measured is described, no name is given |
+| no agreement | different networks, different procedures, or a test that does not fit |
+
+- **What it cannot show:** the moves compare states, they do not prove that the network uses what they find. Only the swap intervenes, and it is blind if numbers are not stored digit by digit.
+  Naming a procedure therefore still needs an intervention that predicts answers.
+- **Seen before writing this:** everything in `results/` about these networks, among it the digit swap ("input" 44 to 55% after one loop, nothing later). The new measurements have
+  **not** been run on any network that was trained on answers only.
+- **Prediction for seeds 0 to 2:** the swap names nothing. No move is a step. "reflect" leaves a trace in all three, because their errors follow a - b. "residue" stays below 0.60. The route
+  is not "multiples". Confidence is low, except for the swap.
