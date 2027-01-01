@@ -571,3 +571,58 @@ Written before any of these programs was put through the moves.
 - **Confirmed** if at least 10 of the 12 have it. Then: networks trained on answers only with this recipe arrive at the same way of treating pairs, which is neither subtraction nor Stein as in the known
   networks. It is a description, **not a name for the procedure**. With 9 or fewer: different networks do it differently, or the pattern belongs to seeds 0 to 2. "main" and "loop16" are also counted apart.
 - **Prediction:** confirmed; all 7 of "main", at least 3 of "loop16". Less sure of "loop16", because these networks always ran 16 loops in training.
+
+### 1 January 2027, the twelve networks: not confirmed, 8 of 12
+
+`results/procedure_confirm.json`; the prediction was committed and pushed before the run (`bb26370`). The rule was not changed.
+
+| | has the pattern | add exact | reflect exact | double | add twice | triple | residue | swap names |
+|---|---|---|---|---|---|---|---|---|
+| "main", 7 networks | **7 of 7** | 0.89 to 0.93 | 0.91 to 0.98 | 0.85 to 0.90 | 0.81 to 0.88 | 0.57 to 0.60 | 0.48 to 0.51 | nothing |
+| "loop16", 5 networks | **1 of 5** | 0.91 to 0.97 | 0.83 to 0.96 | 0.88 to 0.90 | 0.87 to 0.89 | 0.61 to 0.63 | 0.49 to 0.50 | "input" in 4 of 5 |
+| all | **8 of 12**, 10 needed | | | | | | | |
+| apart: 4 networks that learned in "strict" (`results/procedure_strict.json`) | 4 of 4 | 0.90 to 0.93 | 0.91 to 0.97 | 0.86 to 0.88 | 0.80 to 0.87 | 0.58 to 0.59 | 0.48 to 0.51 | nothing |
+
+- **By the rule: not confirmed.** The prediction was right for "main" (7 of 7) and wrong for "loop16" (at least 3 expected, 1 found) and for the total.
+- **Why "loop16" fails:** in four networks the swap names "input" after the first loop (64 to 78% of answers as predicted): the two numbers still stand there digit by digit, nothing has been done yet.
+  One of the four also misses "reflect exact" (0.83).
+- **A flaw of the rule, seen only now:** it demanded that the swap names nothing, and "input" is a name although it is no procedure. Without the swap condition it would be 11 of 12. That is a count after
+  the fact and **does not turn the result into a confirmation.**
+- **What can be said:** networks trained with a random number of loops all show the pattern (7 of 7, as predicted). Those that always ran 16 loops differ at least in the first loop.
+  The procedure is still unknown.
+- **A trace for later, not a finding:** in all five "loop16" networks the swap after loop 2 fits one subtraction in 46 to 52% of cases, by chance 11 to 14%. The detector asks for 50% and a lead over the others, and "input" leads.
+  These networks are now opened, so a claim about it needs new ones.
+
+### 2 January 2027, exploration: what do the "loop16" networks hold after the first loops?
+
+- **Why:** the trace above, one subtraction in 46 to 52% of the swaps after loop 2. Only the five "loop16" networks are used, all opened before. This is exploration.
+- **Why a new script** (`scripts/first_loops.py`): the swap of the detector scores every candidate on its own cases, so two candidates can share their hits. Here all candidates are scored on the same swaps, and two
+  are compared **only where they predict different answers.**
+- **Candidates for what the state holds digit by digit:** the input (a, b); the difference with the smaller, the larger, the first or the second number; the sum with the first or the second; two subtractions; one
+  division with remainder; one and two steps of Stein. Loops 1 to 4. Also counted: how often the answer is that of one of the two original pairs.
+- **Known networks first:** those that subtract must give the difference, those that run Stein must give Stein.
+- **Then** what is found is written here as a prediction for the networks of "big", which also always run 16 loops and have not been opened with any of these methods.
+- **Prediction:** after loop 1 the input. After loop 2 the difference beats the input where they disagree, but stays below 60% of those cases.
+- **The measurement was changed twice after seeing the "loop16" networks.** At first answers of 1 and then powers of two were counted. Both agree by themselves: small glued numbers nearly always give 1, and a power of two stands in
+  the low digits whatever the network does. Counted that way, "two subtractions" after loop 3 also seemed to win. It does not any more. Steps 1 to 6 of each algorithm and "the state holds the answer" were added as rivals.
+- **Known networks** (`results/first_loops_known.json`): all six are named rightly, with the number of the step, after each of the loops 1, 2 and 3: 18 of 18. The step they are at predicts 43 to 93% of the answers, any other candidate at most 39%.
+  So a candidate is **named** if it beats every rival by two standard errors where they disagree and predicts at least 40%; with less than 40% it is only **nearest**.
+- **Result for "loop16"** (`results/first_loops_loop16.json`), the same in all five networks:
+
+| after loop | wins | answers as predicted | by chance | |
+|---|---|---|---|---|
+| 1 | the input | 42 to 70% | 8 to 12% | named |
+| 2 | one subtraction, abs(a - b) and the smaller number | 22 to 29% | 5 to 6% | nearest, not named |
+| 3 | none | | | |
+
+- **Reading:** after loop 2 the state is closer to one subtraction than to anything else tried, also closer than to Stein, a remainder, a sum, or the difference with any other partner. But it explains only a quarter of the swaps.
+  Networks that do subtract reach 80 to 93% there, and even a candidate that is one step off reaches up to 39% in them. So a first step of subtraction is a **lead, not a finding.** After loop 3 the state no longer fits any candidate.
+- **The prediction** was right that the input comes first and that the difference beats it after loop 2 while staying below 60%.
+
+### 2 January 2027, prediction for the networks of "big"
+
+- **Networks:** the five of "big" (width 256, always 16 loops), once all five are finished. Nothing of `scripts/first_loops.py` or `scripts/procedure.py` has been run on them. Their accuracy so far has been seen.
+- **Rule:** `winner` in `scripts/first_loops.py`, unchanged. Confirmed if in at least 4 of 5 networks the input wins after loop 1 **and** one subtraction wins after loop 2, named or nearest. Networks below 95% on new pairs do
+  not count; with fewer than four left there is no conclusion.
+- **If confirmed:** networks that always run 16 loops begin with something closest to one subtraction, in two sizes. Still no name for the whole procedure. **If not:** it belongs to the small networks.
+- **Prediction:** confirmed, one subtraction nearest and not named. Confidence is moderate at best: a network 16 times as large may do more in one loop.

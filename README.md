@@ -66,6 +66,9 @@ The main series is finished. The networks do find a way that carries over to wit
 - **Is it just the size? Not answered yet.** Networks without sharing, cut to the size of the looped one (0.10 million parameters, width 16), did not learn the task, 0 of
   5. But looped networks of the same width did not learn it either, 0 of 5, so this comparison says nothing about sharing. What stands is the comparison at width 64: with
   shared weights 5 of 5, without 0 of 5. See [results/SMALL.md](results/SMALL.md) and [results/NARROW.md](results/NARROW.md).
+- **How they do it: still unknown.** Measured was which pairs a network treats as the same problem. The first ten networks trained on answers only all give nearly the same picture: (a, b), (a + b, b), (b - a, b) and
+  (2a, b) with odd b lie close together. It fits neither networks that subtract, nor those that run Stein, nor any of 21 programs tried. The prediction that at least 10 of 12
+  further networks show it failed: 7 of 7 in the main series, but 1 of 5 among those that always ran 16 loops. Rules, prediction and numbers are in [PROTOCOL.md](PROTOCOL.md).
 - Next: five looped networks as large as the ones without sharing, 1.58 million parameters, to see whether size is what stops them.
 
 ## Run it
@@ -99,6 +102,7 @@ bash scripts/mac.sh                # environment, tests, commit and push, first 
 | `scripts/parallel.py`, `mac.sh` | train on the whole machine, resumable |
 | `scripts/modal_run.py` | the same runs on rented GPUs |
 | `scripts/probes.py` | wider canvas, replaced input, the error pattern |
+| `scripts/first_loops.py` | which numbers a network holds, digit by digit, after its first loops |
 | `scripts/procedure.py` | which pairs a network treats as the same problem, and which way its early answers go |
 | `scripts/one_step.py` | how deep a block must be to hold one step of each algorithm |
 | `docs/related_work.md` | what has been done before, and what we may not claim |
